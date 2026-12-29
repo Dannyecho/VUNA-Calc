@@ -102,11 +102,11 @@ test("percent key", () => {
   assert.equal(percent("ans+10"), "ans+10");
 });
 
-test("currency converter ids are unique", () => {
+test("ids in index.html are unique", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  const ids = [...html.matchAll(/\sid="([^"]*currency[^"]*)"/g)].map((m) => m[1]);
-  assert.ok(ids.length > 0);
-  assert.equal(new Set(ids).size, ids.length);
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]);
+  const repeated = ids.filter((id, index) => ids.indexOf(id) !== index);
+  assert.deepEqual(repeated, []);
 });
 
 test("equals shows the result in English, ready to be spoken", () => {
