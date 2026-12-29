@@ -2717,11 +2717,15 @@ function clearPhysicsCalculator() {
 // ============================================
 
 function openGeometry() {
-  document.getElementById("geometryModal").style.display = "flex";
+  const modal = document.getElementById("geometryModal");
+  modal.style.display = "flex";
+  modal.showModal();
 }
 
 function closeGeometry() {
-  document.getElementById("geometryModal").style.display = "none";
+  const modal = document.getElementById("geometryModal");
+  modal.close();
+  modal.style.display = "none";
 }
 
 function calculateGeometry() {
@@ -3152,6 +3156,9 @@ document.addEventListener("keydown", function (event) {
   if (event.target?.closest?.("input:not(#result), textarea, select")) return;
 
   const key = event.key;
+
+  // Keys pressed in an open dialog are not calculator input
+  if (event.target?.closest?.("dialog")) return;
 
   if (!isNaN(key)) {
     // Check if the key is a number
@@ -6299,20 +6306,25 @@ function openCameraSolver() {
   const { modal } = getCameraSolverElements();
   if (!modal) return;
 
-  modal.classList.add("open");
-  modal.setAttribute("aria-hidden", "false");
+  modal.showModal();
   cameraSolverCaptured = false;
   setCameraSolverExpression("");
   setCameraSolverStatus("Opening camera...");
   startCameraSolver();
 }
 
+function stopCameraStream() {
+  cameraSolverStream?.getTracks().forEach((track) => track.stop());
+  cameraSolverStream = null;
+}
+
+// Also runs from the dialog's close event, for the Esc key. That event can come
+// late, so the Close button does not rely on it to turn the camera off.
 function closeCameraSolver() {
   const { modal, video, upload } = getCameraSolverElements();
   if (!modal) return;
 
-  modal.classList.remove("open");
-  modal.setAttribute("aria-hidden", "true");
+  modal.close();
 
   if (video) {
     video.pause();
@@ -6321,30 +6333,33 @@ function closeCameraSolver() {
 
   if (upload) upload.value = "";
 
-  if (cameraSolverStream) {
-    cameraSolverStream.getTracks().forEach((track) => track.stop());
-    cameraSolverStream = null;
-  }
+  stopCameraStream();
 
   cameraSolverCaptured = false;
   setCameraSolverStatus("Camera is idle.");
 }
 
 async function startCameraSolver() {
-  const { video } = getCameraSolverElements();
+  const { modal, video } = getCameraSolverElements();
   if (!video) return;
 
   try {
-    if (cameraSolverStream) {
-      cameraSolverStream.getTracks().forEach((track) => track.stop());
-    }
+    stopCameraStream();
 
-    cameraSolverStream = await navigator.mediaDevices.getUserMedia({
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "environment" },
       audio: false,
     });
 
-    video.srcObject = cameraSolverStream;
+    // The dialog may have been closed while the browser asked for permission
+    if (!modal.open) {
+      stream.getTracks().forEach((track) => track.stop());
+      return;
+    }
+
+    stopCameraStream();
+    cameraSolverStream = stream;
+    video.srcObject = stream;
     await video.play();
     cameraSolverCaptured = false;
     setCameraSolverStatus("Camera is live. Frame the expression, then capture it.");
