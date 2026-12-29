@@ -610,6 +610,13 @@ function calculateFactorial() {
   updateResult();
 }
 
+function evaluateExpression(expr) {
+  // 🧠 Replace "ans" with last result automatically
+  return eval(
+    normalizeExpression(expr).replace(/\bans\b/gi, `(${LAST_RESULT})`),
+  );
+}
+
 // ------------------------------
 // Calculate Result
 // ------------------------------
@@ -630,16 +637,7 @@ function calculateResult() {
       calculateCombination();
       return;
     }
-    let normalizedExpression = normalizeExpression(currentExpression);
-
-    // 🧠 Replace "ans" with last result automatically
-    normalizedExpression = normalizedExpression.replace(
-      /\bans\b/gi,
-      `(${LAST_RESULT})`,
-    );
-
-    // Calculate result
-    let result = eval(normalizedExpression);
+    const result = evaluateExpression(currentExpression);
 
     // Display normally
     display.value = result;
@@ -2104,43 +2102,44 @@ function copyResult() {
     .catch(() => alert("Failed to copy"));
 }
 
+// Works like a pocket calculator: 200+10% is 200+20, 200*10% is 200*0.1
 function percentToResult() {
-  if (!currentExpression) return;
+  const match = currentExpression.match(
+    /^(.*?)((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)$/i,
+  );
+  if (!match) return;
 
-  const match = currentExpression.match(/(.+?)(\*\*|[+\-*/^])([0-9.]*)$/);
+  const [, before, number] = match;
+  if (before && !/[+\-*/^(]$/.test(before)) return;
 
-  if (!match) {
-    const num = parseFloat(currentExpression);
-    if (isNaN(num)) return;
+  let percent = parseFloat(number) / 100;
 
-    currentExpression = (num / 100).toString();
-  } else {
-    const leftPart = match[1];
-    const rightPart = match[3];
-
-    if (!rightPart) return;
-
-    let leftVal;
-
+  // After "+" or "-", take the percentage of the amount before it
+  const sum = before.match(/^(.*[^+\-*/^(])[+-]$/);
+  if (sum) {
     try {
-      leftVal = eval(leftPart);
+      percent *= evaluateExpression(currentBracket(sum[1]));
     } catch (e) {
-      leftVal = parseFloat(leftPart);
+      return;
     }
-
-    const rightVal = parseFloat(rightPart);
-    if (isNaN(leftVal) || isNaN(rightVal)) return;
-
-    const percentVal = (leftVal * rightVal) / 100;
-
-    currentExpression = percentVal.toString();
   }
+  if (!Number.isFinite(percent)) return;
 
-  // 🔥 ADD THIS LINE
-  currentExpression += "*";
-
+  percent = Number(percent.toPrecision(15));
+  currentExpression = before + (percent < 0 ? `(${percent})` : percent);
   updateResult();
 }
+
+// The part of an expression inside its last unclosed bracket, or all of it
+function currentBracket(expr) {
+  let depth = 0;
+  for (let i = expr.length - 1; i >= 0; i--) {
+    if (expr[i] === ")") depth++;
+    if (expr[i] === "(" && --depth < 0) return expr.slice(i + 1);
+  }
+  return expr;
+}
+
 function startVoiceInput() {
   clearResult();
   const SpeechRecognition =

@@ -71,6 +71,44 @@ test("ans uses the last valid result", () => {
   assert.equal(evaluate("ans+1"), "14");
 });
 
+test("percent key", () => {
+  const { app, evaluate } = loadCalculator();
+  const percent = (expression) => {
+    app.currentExpression = expression;
+    app.percentToResult();
+    return app.currentExpression;
+  };
+  checkAll(
+    [
+      ["50", "0.5"],
+      ["-50", "-0.5"],
+      ["200+10", "200+20"],
+      ["200-10", "200-20"],
+      ["200*10", "200*0.1"],
+      ["200/10", "200/0.1"],
+      ["2*3+10", "2*3+0.6"],
+      ["2*(50+10", "2*(50+5"],
+      ["(20+30)+10", "(20+30)+5"],
+      ["5*-10", "5*-0.1"],
+      ["-200-10", "-200-(-20)"],
+      ["200+", "200+"],
+      ["", ""],
+      ["Error", "Error"],
+    ],
+    percent,
+  );
+  assert.equal(evaluate(percent("200+10")), "220");
+  evaluate("100");
+  assert.equal(percent("ans+10"), "ans+10");
+});
+
+test("currency converter ids are unique", () => {
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  const ids = [...html.matchAll(/\sid="([^"]*currency[^"]*)"/g)].map((m) => m[1]);
+  assert.ok(ids.length > 0);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
 test("equals shows the result in English, ready to be spoken", () => {
   const { evaluate, element } = loadCalculator();
   evaluate("5+3");
