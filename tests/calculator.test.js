@@ -2,6 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 const { loadCalculator, root, scriptPath } = require("./helpers/load-script");
 
 function checkAll(cases, actual) {
@@ -146,6 +147,130 @@ test("square and cube buttons", () => {
   assert.equal(run("calculateCube", "3"), "27");
   assert.equal(run("calculateSquare", "2+3"), "25");
   assert.equal(run("calculateSquare", "2+"), "Error");
+});
+
+test("function buttons work out the whole expression first", () => {
+  const { app } = loadCalculator();
+  const cases = [
+    ["calculateSquareRoot", "9+16", "5"],
+    ["calculateSquareRoot", "25", "5"],
+    ["calculateSquareRoot", "2-6", "Error: Negative"],
+    ["calculateFactorial", "2+3", "120"],
+    ["calculateFactorial", "5P2", "2432902008176640000"],
+    ["calculateReciprocal", "2+2", "0.25"],
+    ["calculateReciprocal", "2-2", "Undefined"],
+    ["calculateReciprocal", "3", "0.333333333333"],
+    ["calculateReciprocal", "200000000000", "5e-12"],
+    ["applyLogarithm", "50+50", "2"],
+    ["cubeRootResult", "20+7", "3"],
+    ["cubeRootResult", "2-10", "-2"],
+    ["calculateExponential", "5-5", "1"],
+    ["tenPower", "1+2", "1000"],
+    ["convertToHex", "9+16", "0x19"],
+  ];
+  for (const [fn, expression, expected] of cases) {
+    app.currentExpression = expression;
+    app[fn]();
+    assert.equal(app.currentExpression, expected, `${fn}: ${expression}`);
+  }
+  for (const fn of new Set(cases.map(([name]) => name))) {
+    app.currentExpression = "2+";
+    app[fn]();
+    assert.equal(app.currentExpression, "Error", `${fn}: 2+`);
+  }
+});
+
+test("memory recall can be used in a calculation", () => {
+  const { app, element, evaluate } = loadCalculator();
+  const store = (value) => {
+    app.memoryClear();
+    app.currentExpression = value;
+    app.updateResult();
+    app.memoryAdd();
+  };
+  const recall = (expression) => {
+    app.currentExpression = expression;
+    app.memoryRecall();
+    assert.equal(element("result").value, app.currentExpression);
+    return app.currentExpression;
+  };
+  store("7");
+  // The stored number is still on the display when MR is pressed
+  assert.equal(recall("7"), "7");
+  app.operatorToResult("+");
+  app.appendToResult(1);
+  assert.equal(evaluate(app.currentExpression), "8");
+  assert.equal(evaluate(recall("5+")), "12");
+  store("-3");
+  assert.equal(recall(""), "-3");
+  assert.equal(evaluate(recall("5-")), "8");
+});
+
+test("M+ and M- use the whole expression", () => {
+  const { app } = loadCalculator();
+  const memoryAfter = (fn, expression) => {
+    app.currentExpression = expression;
+    app[fn]();
+    app.currentExpression = "";
+    app.memoryRecall();
+    return app.currentExpression;
+  };
+  assert.equal(memoryAfter("memoryAdd", "3+4"), "7");
+  assert.equal(memoryAfter("memorySubtract", "1+1"), "5");
+  assert.equal(memoryAfter("memoryAdd", ""), "5");
+  assert.equal(memoryAfter("memoryAdd", "2+"), "5");
+  assert.equal(memoryAfter("memorySubtract", "1/0"), "5");
+});
+
+test("graph extrema", () => {
+  const { app, element } = loadCalculator();
+  const extrema = (expression) => {
+    app.testExpression = expression;
+    vm.runInContext("graphFunctions = [{ expression: testExpression }]", app);
+    app.findExtrema();
+    return element("point-analysis").textContent;
+  };
+  const none = "No local extrema detected in current view";
+  checkAll(
+    [
+      ["x^2", "min at (0.000, 0.000)"],
+      ["-(x^2)", "max at (0.000, 0.000)"],
+      ["(x-1.23)^2+2", "min at (1.230, 2.000)"],
+      ["x^3-3*x", "max at (-1.000, 2.000) | min at (1.000, -2.000)"],
+      ["abs(x)", "min at (0.000, 0.000)"],
+      ["x^3", none],
+      ["5", none],
+      ["1/x", none],
+      ["1/x^2", none],
+      ["tan(x)", none],
+    ],
+    extrema,
+  );
+  assert.equal(extrema("sin(x)").split(" | ").length, 6);
+});
+
+test("matrix inverse", () => {
+  const { app, element } = loadCalculator();
+  const inverse = (matrix) => {
+    element("matrixA").value = matrix;
+    app.matrixInverse();
+    return element("matrixResult").textContent;
+  };
+  checkAll(
+    [
+      ["0 1\n1 0", "0 1\n1 0"],
+      ["2 0\n0 4", "0.5 0\n0 0.25"],
+      ["0 0 1\n1 0 0\n0 1 0", "0 1 0\n0 0 1\n1 0 0"],
+      ["1 0\n0 1e-20", "1 0\n0 100000000000000000000"],
+      ["1 2\n3 4", "-2 1\n1.5 -0.5"],
+      ["4 7\n2 6", "0.6 -0.7\n-0.2 0.4"],
+      ["1 2\n2 4", "Not invertible"],
+      ["1 2 3\n4 5 6\n7 8 9", "Not invertible"],
+      ["0 0\n0 0", "Not invertible"],
+      ["1 2 3\n4 5 6", "Matrix must be square"],
+    ],
+    inverse,
+  );
 });
 
 test("simultaneous equation solver", () => {
