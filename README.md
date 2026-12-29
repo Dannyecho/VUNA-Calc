@@ -73,7 +73,7 @@ A sophisticated web-based calculator that performs mathematical computations and
 1. Clone the repository:
 
 ```bash
-git clone https://github.com/Olivia-Anigbogu/VUNA-Calc.git
+git clone https://github.com/Dannyecho/VUNA-Calc.git
 ```
 
 2. Navigate to the project directory:
@@ -111,6 +111,8 @@ VUNA-Calc/
 │   └── js/
 │       ├── bootstrap.min.js    # Bootstrap functionality
 │       └── script.js           # Calculator logic
+├── tests/                  # Automated tests
+├── package.json            # Test script
 ├── README.md               # This file
 ├── CONTRIBUTING.md         # Contribution guidelines
 └── LICENSE                 # Project license
@@ -131,13 +133,21 @@ After calculation, the result is converted to English words using a sophisticate
 - Scales (thousand, million, billion, trillion)
 - Decimal numbers (displayed with "point" between whole and decimal parts)
 
+## 🧪 Running the Tests
+
+The tests need [Node.js](https://nodejs.org/) 22 or newer and have no other dependencies:
+
+```bash
+npm test
+```
+
 ## 🤝 Contributing
 
 We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
 
 ## 📄 License
 
-This project is licensed under the GNU v2.0 License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the GNU General Public License v3.0 - see the [LICENSE](LICENSE) file for details.
 
 ## 👥 Credits
 
@@ -145,7 +155,7 @@ Created by **GROUP 2** as a collaborative project to demonstrate calculator func
 
 ## 📞 Support
 
-For bug reports and feature requests, please open an issue on the [GitHub repository](https://github.com/Olivia-Anigbogu/VUNA-Calc/issues).
+For bug reports and feature requests, please open an issue on the [GitHub repository](https://github.com/Dannyecho/VUNA-Calc/issues).
 
 ## 🚀 Future Enhancements
 
