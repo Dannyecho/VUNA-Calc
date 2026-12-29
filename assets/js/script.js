@@ -400,22 +400,33 @@ const MAX_STEPS = 6;
 // ------------------------------
 // Basic Calculator Functions
 // ------------------------------
+// After an error or an infinite result, the next key starts a new expression
+function clearFailedResult() {
+  if (/^(Error|Undefined|NaN|-?Infinity)/.test(currentExpression)) {
+    currentExpression = "";
+  }
+}
+
 function appendToResult(value) {
+  clearFailedResult();
   currentExpression += value.toString();
   updateResult();
 }
 
 function bracketToResult(value) {
+  clearFailedResult();
   currentExpression += value;
   updateResult();
 }
 
 function backspace() {
+  clearFailedResult();
   currentExpression = currentExpression.slice(0, -1);
   updateResult();
 }
 
 function operatorToResult(value) {
+  clearFailedResult();
   if (value === "^") {
     currentExpression += "**";
   } else {
@@ -542,6 +553,7 @@ function calculatePermutation() {
       currentExpression = "Error";
     }
   } else {
+    clearFailedResult();
     currentExpression += "P";
   }
   updateResult();
@@ -575,6 +587,7 @@ function calculateCombination() {
       currentExpression = "Error";
     }
   } else {
+    clearFailedResult();
     currentExpression += "C";
   }
   updateResult();
@@ -834,6 +847,7 @@ function asinh(x) {
 }
 
 function appendTrig(func) {
+  clearFailedResult();
   currentExpression += func + "(";
   updateResult();
 }
@@ -864,11 +878,25 @@ const CALCULATOR_FUNCTIONS = {
   log: "Math.log10",
 };
 
+// Syntax steps shared by the keypad and the graphing calculator
+function normalizeSyntax(expr) {
+  return (
+    expr
+      .replace(/\s+/g, "")
+      .replace(/\^/g, "**")
+      // Implicit multiplication: 2(3), 2ln(1), (2)(3), (2)3
+      .replace(/(\d)(?=\(|[a-z]{2,}\()/g, "$1*")
+      .replace(/\)(?=[\w(.])/g, ")*")
+      // JavaScript rejects -2**2, so spell out the sign: (-1)*2**2 is -4.
+      // After "/" the sign divides, and a negative exponent (2**-2) is left alone.
+      .replace(/(?<=^|[(+*/]|[\w).]-)(?<!\*\*)-/g, (match, offset, whole) =>
+        whole[offset - 1] === "/" ? "(-1)/" : "(-1)*",
+      )
+  );
+}
+
 function normalizeExpression(expr) {
-  return expr
-    .replace(/\s+/g, "")
-    .replace(/\^/g, "**")
-    .replace(/(\d)\(/g, "$1*(")
+  return normalizeSyntax(expr)
     .replace(/(?<![A-Za-z.])([a-z]+)\(/g, (match, name) =>
       Object.hasOwn(CALCULATOR_FUNCTIONS, name)
         ? CALCULATOR_FUNCTIONS[name] + "("
@@ -2182,44 +2210,61 @@ function handleSpokenMath(text) {
 }
 
 function normalizeSpeech(text) {
-  let normalized = text.toLowerCase();
-
-  const replacements = {
-    "multiplied by": "*",
-    "divided by": "/",
-    times: "*",
-    x: "*",
-    multiply: "*",
-    plus: "+",
-    add: "+",
-    minus: "-",
-    subtract: "-",
+  const units = {
+    zero: 0,
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+    eleven: 11,
+    twelve: 12,
+    thirteen: 13,
+    fourteen: 14,
+    fifteen: 15,
+    sixteen: 16,
+    seventeen: 17,
+    eighteen: 18,
+    nineteen: 19,
   };
-
-  for (let key in replacements) {
-    normalized = normalized.replaceAll(key, replacements[key]);
-  }
-
-  const numbers = {
-    zero: "0",
-    one: "1",
-    two: "2",
-    three: "3",
-    four: "4",
-    five: "5",
-    six: "6",
-    seven: "7",
-    eight: "8",
-    nine: "9",
+  const tens = {
+    twenty: 20,
+    thirty: 30,
+    forty: 40,
+    fifty: 50,
+    sixty: 60,
+    seventy: 70,
+    eighty: 80,
+    ninety: 90,
   };
+  const tensPattern = new RegExp(
+    `\\b(${Object.keys(tens).join("|")})(?:[\\s-]+(one|two|three|four|five|six|seven|eight|nine))?\\b`,
+    "g",
+  );
+  const unitsPattern = new RegExp(
+    `\\b(${Object.keys(units).join("|")})\\b`,
+    "g",
+  );
 
-  for (let word in numbers) {
-    normalized = normalized.replaceAll(word, numbers[word]);
-  }
-
-  normalized = normalized.replace(/([\+\-\*\/])/g, " $1 ");
-
-  return normalized.split(" ").filter((t) => t.trim() !== "");
+  // Match whole words only, so the "x" in "six" is not a multiplication sign
+  return text
+    .toLowerCase()
+    .replace(tensPattern, (match, ten, unit) => tens[ten] + (units[unit] ?? 0))
+    .replace(unitsPattern, (word) => units[word])
+    .replace(/\b(multiplied by|multiply|times)\b/g, "*")
+    .replace(/(?<![a-z])x(?![a-z])/g, "*")
+    .replace(/\bdivided by\b/g, "/")
+    .replace(/\b(plus|add)\b/g, "+")
+    .replace(/\b(minus|subtract)\b/g, "-")
+    .replace(/\bpoint\b/g, ".")
+    .replace(/([+\-*/])/g, " $1 ")
+    .split(/\s+/)
+    .filter(Boolean);
 }
 
 function toggleHistory() {
@@ -5189,13 +5234,12 @@ document.addEventListener('DOMContentLoaded', function () {
 // Graph expressions use radians and the variable x; the calculator keypad has
 // its own degree-based normalizeExpression().
 function normalizeGraphExpression(expression) {
-  return expression
-    .replace(/\s+/g, '')
-    .replace(/\^/g, '**')
-    .replace(/(\d)(x)/g, '$1*$2')
-    .replace(/(\))(x)/g, '$1*$2')
-    .replace(/(x)(\()/g, '$1*$2')
-    .replace(/(\d)(\()/g, '$1*$2')
+  return normalizeSyntax(expression)
+    // 2x, 2pi and 2e^x, but not 2e3 or 2e-3
+    .replace(/(\d)(?=x|pi|e(?![a-z\d+-]))/g, '$1*')
+    // x(x+1), xsin(x) and xe^x, but not the x in exp
+    .replace(/(?<![a-wyz])x(?=[a-z(])/g, 'x*')
+    .replace(/pi(?=[a-z(])/g, 'pi*')
     .replace(/pi/g, 'Math.PI')
     .replace(/\be\b/g, 'Math.E')
     .replace(/(?<![A-Za-z.])asin\(/g, 'Math.asin(')
@@ -5563,8 +5607,6 @@ function analyzePoint() {
 
   const expression = graphFunctions[0].expression;
   const y = evaluateFunction(expression, x);
-  // derivative feature removed; analysis will use slope approximation when needed
-  const derivative = NaN;
 
   if (y === null) {
     alert('Function is undefined at that x value.');
@@ -5574,10 +5616,9 @@ function analyzePoint() {
   const result = document.getElementById('analysis-result');
   const pointCoords = document.getElementById('point-coords');
   const pointValue = document.getElementById('point-value');
-  // derivative element removed
   const pointAnalysis = document.getElementById('point-analysis');
 
-  if (!result || !pointCoords || !pointValue || !pointDerivative || !pointAnalysis) return;
+  if (!result || !pointCoords || !pointValue || !pointAnalysis) return;
 
   pointCoords.textContent = `(${x.toFixed(4)}, ${y.toFixed(4)})`;
   pointValue.textContent = y.toFixed(6);

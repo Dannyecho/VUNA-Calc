@@ -31,6 +31,88 @@ test("evaluates arithmetic", () => {
   );
 });
 
+test("evaluates signs before powers and implicit multiplication", () => {
+  const { evaluate } = loadCalculator();
+  checkAll(
+    [
+      ["-2^2", "-4"],
+      ["(-2)^2", "4"],
+      ["2^-2", "0.25"],
+      ["3-2^2", "-1"],
+      ["3--2^2", "7"],
+      ["3*-2^2", "-12"],
+      ["8/-2^2", "-2"],
+      ["8/--2", "4"],
+      ["-sin(30)^2", "-0.25"],
+      ["1e-7*2", "2e-7"],
+      ["(2)(3)", "6"],
+      ["(2)3", "6"],
+      ["2ln(1)", "0"],
+      ["2sqrt(9)", "6"],
+      ["2sinh(0)", "0"],
+      ["(2)sin(90)", "2"],
+      ["2e3", "2000"],
+    ],
+    evaluate,
+  );
+});
+
+test("typing after an error starts again", () => {
+  const { app, evaluate } = loadCalculator();
+  const after = (failed, fn, ...args) => {
+    app.currentExpression = failed;
+    app[fn](...args);
+    return app.currentExpression;
+  };
+  assert.equal(evaluate("1/0"), "Error");
+  app.appendToResult(5);
+  assert.equal(app.currentExpression, "5");
+  assert.equal(after("Error: Negative", "appendToResult", 5), "5");
+  assert.equal(after("Undefined", "appendToResult", 5), "5");
+  assert.equal(after("Infinity", "appendToResult", 5), "5");
+  assert.equal(after("Error", "bracketToResult", "("), "(");
+  assert.equal(after("Error", "operatorToResult", "-"), "-");
+  assert.equal(after("Error", "trigButtonPressed", "sin"), "sin(");
+  assert.equal(after("Error", "backspace"), "");
+  assert.equal(after("12", "appendToResult", 5), "125");
+});
+
+test("voice input", () => {
+  const { app } = loadCalculator();
+  const speak = (text) => {
+    app.currentExpression = "";
+    app.handleSpokenMath(text);
+    return app.currentExpression;
+  };
+  checkAll(
+    [
+      ["six plus two", "6+2"],
+      ["Six times seven", "6*7"],
+      ["6 x 2", "6*2"],
+      ["6x2", "6*2"],
+      ["ten minus four", "10-4"],
+      ["two point five", "2.5"],
+      ["sixteen divided by eight", "16/8"],
+      ["twenty-five multiplied by sixty", "25*60"],
+      ["thirty one add 3.5", "31+3.5"],
+    ],
+    speak,
+  );
+});
+
+test("analyze point", () => {
+  const { app, element, alerts } = loadCalculator();
+  // graphFunctions is declared with let, so it is not a property of app
+  vm.runInContext('graphFunctions.push({ expression: "x^2" })', app);
+  element("analysis-x").value = "2";
+  app.analyzePoint();
+  assert.equal(element("point-coords").textContent, "(2.0000, 4.0000)");
+  assert.equal(element("point-value").textContent, "4.000000");
+  assert.equal(element("point-analysis").textContent, "Increasing at this point");
+  assert.equal(element("analysis-result").style.display, "block");
+  assert.deepEqual(alerts, []);
+});
+
 test("evaluates permutations and combinations", () => {
   const { evaluate } = loadCalculator();
   checkAll([["5P2", "20"], ["5C2", "10"], ["2C5", "Error"]], evaluate);
@@ -62,6 +144,35 @@ test("graph trig uses radians", () => {
   assert.equal(app.evaluateFunction("sin(x)", Math.PI / 2), 1);
   assert.equal(app.evaluateFunction("asin(x)", 1), Math.PI / 2);
   assert.equal(app.evaluateFunction("2x^2+1", 3), 19);
+});
+
+test("graph signs before powers and implicit multiplication", () => {
+  const { app } = loadCalculator();
+  checkAll(
+    [
+      ["-x^2", -4],
+      ["(-x)^2", 4],
+      ["3 - x^2", -1],
+      ["8/-x^2", -2],
+      ["x^-2", 0.25],
+      ["(x)(x)", 4],
+      ["(x+1)(x-1)", 3],
+      ["(x+1)x", 6],
+      ["x(x+1)", 6],
+      ["2ln(x)", 2 * Math.log(2)],
+      ["xsin(x)", 2 * Math.sin(2)],
+      ["2xexp(x)", 4 * Math.exp(2)],
+      ["-exp(-x^2)", -Math.exp(-4)],
+      ["2pi", 2 * Math.PI],
+      ["2pix", 4 * Math.PI],
+      ["2e^x", 2 * Math.E ** 2],
+      ["xe^x", 2 * Math.E ** 2],
+      ["2e3x", 4000],
+      ["2e-3", 0.002],
+      ["ln(", null],
+    ],
+    (expression) => app.evaluateFunction(expression, 2),
+  );
 });
 
 test("ans uses the last valid result", () => {
