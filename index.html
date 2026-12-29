@@ -193,7 +193,8 @@
 
     .btn-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      /* minmax(0, ...) lets the columns shrink to fit the card on phones */
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -255,6 +256,33 @@
     .btn-equals:hover {
       background: #0b5ed7;
       color: white;
+    }
+
+    /* Narrow columns: use the whole button for its label */
+    @media (max-width: 1199.98px) {
+      .btn-grid .btn {
+        min-width: 0;
+        padding-left: 0;
+        padding-right: 0;
+      }
+    }
+
+    @media (max-width: 575.98px) {
+      .btn-grid .btn-action,
+      .btn-grid .btn-special {
+        font-size: 15px;
+      }
+    }
+
+    @media (max-width: 359.98px) {
+      .btn-grid {
+        gap: 8px;
+      }
+
+      .btn-grid .btn-action,
+      .btn-grid .btn-special {
+        font-size: 13px;
+      }
     }
 
     .btn-special {
