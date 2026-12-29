@@ -1352,13 +1352,10 @@
                                 </div>
                                 <div id="physics-result"></div>
                                 <div class="calculator-display">
-                                  <input type="text" id="result" readonly>
-
                                   <!-- Math Insight Feature -->
                                   <div id="math-insight" class="math-insight-box" style="display:none;"></div>
 
                                   <!--NEW FEATURE GOES HERE -->
-                                  <div id="expression-dna" class="math-insight-box" style="display:none;"></div>
                                   <div id="expression-dna" class="math-insight-box" style="display:none;"></div>
 
 
@@ -1686,6 +1683,8 @@
                                     </div>
                                     <button class="btn btn-operator w-100" id="solve-btn"
                                       onclick="solveSimultaneous()">Solve</button>
+                                    <div id="simultaneous-result" class="alert alert-info py-2 px-3 mt-3 mb-0"
+                                      style="display:none;"></div>
                                   </div>
                                 </div>
                               </div>
@@ -2061,56 +2060,6 @@
                               </div>
                             </div>
                             <!-- END FIBONACCI Calculator Section -->
-                            <!-- 💰 CURRENCY CONVERTER -->
-                            <!-- <div class="currency-panel">
-                              <div class="display-container my-3">
-                                <div class="col-md-12">
-                                  <h4 class="group-header mb-0">Currency Converter</h4>
-
-                                  <div class="row g-2 mt-2">
-                                    <div class="col-4">
-                                      <input type="number" id="currency-value" class="form-control"
-                                        placeholder="Amount" />
-                                    </div>
-
-                                    <div class="col-4">
-                                      <select id="from-currency" class="form-select">
-                                        <option value="USD">USD</option>
-                                        <option value="NGN">NGN</option>
-                                        <option value="EUR">EUR</option>
-                                        <option value="GBP">GBP</option>
-                                      </select>
-                                    </div>
-
-                                    <div class="col-4">
-                                      <select id="to-currency" class="form-select">
-                                        <option value="NGN">NGN</option>
-                                        <option value="USD">USD</option>
-                                        <option value="EUR">EUR</option>
-                                        <option value="GBP">GBP</option>
-                                      </select>
-                                    </div>
-                                  </div>
-
-                                  <button class="btn btn-success w-100 mt-2" onclick="convertUnit('currency')">
-                                    Convert
-                                  </button>
-
-                                  <div class="mt-2 text-center">
-                                    <strong id="currency-result">0</strong>
-                                  </div>
-
-                                  <div class="text-center mt-2">
-                                    <button class="btn btn-sm btn-primary" id="currency-refresh-btn"
-                                      onclick="fetchCurrencyRates()">
-                                      🔄 Refresh Rates
-                                    </button>
-                                    <div id="currency-timestamp" class="small text-muted mt-1"></div>
-                                  </div>
-
-                                </div>
-                              </div>
-                            </div> -->
                             <!-- BASE CONVERTER SECTION (Binary, Hex, Octal) -->
                             <div class="accordion-item">
                               <h2 class="accordion-header" id="headingBaseConverter">

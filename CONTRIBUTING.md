@@ -6,7 +6,7 @@ We welcome contributions from everyone and are grateful for your help in making 
 
 ## 📜 Code of Conduct
 
-This project and everyone participating in it is governed by the GNU v2.0. By participating, you are expected to uphold this code. Please report unacceptable behavior to danielinaju@gmail.com/Daniel Inaju.
+This project and everyone participating in it is governed by the GNU General Public License v3.0. By participating, you are expected to uphold this code. Please report unacceptable behavior to danielinaju@gmail.com/Daniel Inaju.
 
 ## 💡 How Can I Contribute?
 
