@@ -431,13 +431,20 @@ function clearResult() {
   updateResult();
 }
 
+// Value of the display for the function buttons. A pending expression such as
+// "9+16" is worked out first; NaN means it could not be.
+function resolveExpression() {
+  if (isNaN(Number(currentExpression))) calculateResult();
+  return Number(currentExpression);
+}
+
 // ------------------------------
 // Square Root Function
 // ------------------------------
 function calculateSquareRoot() {
   if (!currentExpression) return;
 
-  const num = parseFloat(currentExpression);
+  const num = resolveExpression();
 
   if (isNaN(num)) {
     currentExpression = "Error";
@@ -472,7 +479,7 @@ function calculateSquareRoot() {
 function calculateExponential() {
   if (!currentExpression) return;
 
-  const num = parseFloat(currentExpression);
+  const num = resolveExpression();
 
   if (isNaN(num)) {
     currentExpression = "Error";
@@ -579,7 +586,7 @@ function calculateCombination() {
 function calculateFactorial() {
   if (!currentExpression) return;
 
-  const n = parseFloat(currentExpression);
+  const n = resolveExpression();
 
   if (isNaN(n) || !Number.isInteger(n) || n < 0) {
     currentExpression = "Error";
@@ -672,7 +679,7 @@ function calculateResult() {
 function tenPower() {
   if (!currentExpression) return;
 
-  const x = parseFloat(currentExpression);
+  const x = resolveExpression();
   if (isNaN(x)) {
     currentExpression = "Error";
   } else {
@@ -688,7 +695,7 @@ function tenPower() {
 function calculateReciprocal() {
   if (!currentExpression) return;
 
-  const x = parseFloat(currentExpression);
+  const x = resolveExpression();
 
   if (isNaN(x)) {
     currentExpression = "Error";
@@ -696,8 +703,8 @@ function calculateReciprocal() {
     currentExpression = "Undefined";
   } else {
     const result = 1 / x;
-    // Remove trailing zeros and unnecessary decimal point
-    currentExpression = parseFloat(result.toFixed(10)).toString();
+    // Significant digits rather than decimal places, so small results are kept
+    currentExpression = parseFloat(result.toPrecision(12)).toString();
   }
 
   updateResult();
@@ -712,7 +719,7 @@ function convertToHex() {
     return;
   }
 
-  const num = parseFloat(currentExpression);
+  const num = resolveExpression();
 
   if (isNaN(num)) {
     alert("Invalid number. Please enter a valid decimal number.");
@@ -758,8 +765,8 @@ function convertToHex() {
 function applyLogarithm() {
   if (currentExpression.length === 0) return;
 
-  const num = parseFloat(currentExpression);
-  if (num <= 0) {
+  const num = resolveExpression();
+  if (isNaN(num) || num <= 0) {
     currentExpression = "Error";
   } else {
     const result = Math.log10(num);
@@ -2736,7 +2743,13 @@ function updateGeometryInputs() {
 // The Cube Root Function
 function cubeRootResult() {
   if (currentExpression.length === 0) return;
-  const num = parseFloat(currentExpression);
+  const num = resolveExpression();
+  if (isNaN(num)) {
+    currentExpression = "Error";
+    updateResult();
+    return;
+  }
+
   const cbrt = num < 0 ? -Math.pow(Math.abs(num), 1 / 3) : Math.pow(num, 1 / 3);
 
   const tolerance = 1e-10;
@@ -2753,10 +2766,7 @@ function cubeRootResult() {
 function raiseResultToPower(power) {
   if (!currentExpression) return;
 
-  // Work out a pending expression such as "2+3" first
-  if (isNaN(Number(currentExpression))) calculateResult();
-
-  const result = Math.pow(Number(currentExpression), power);
+  const result = Math.pow(resolveExpression(), power);
   currentExpression = Number.isFinite(result) ? result.toString() : "Error";
   updateResult();
 }
@@ -3005,26 +3015,31 @@ window.memoryClear = function () {
 };
 
 window.memoryRecall = function () {
-  display.value = memory.toString();
+  // Complete a pending expression such as "5+", otherwise start a new one
+  if (/[-+*/^(PC]$/.test(currentExpression)) {
+    currentExpression += memory < 0 ? `(${memory})` : memory;
+  } else {
+    currentExpression = memory.toString();
+  }
+  updateResult();
 };
 
-window.memoryAdd = function () {
-  const value = parseFloat(display.value) || 0;
-  memory += value;
+// Adds the value of the display to the memory; an invalid expression leaves the
+// memory as it was
+function addToMemory(sign) {
+  const value = resolveExpression();
+  if (!Number.isFinite(value)) return;
+  memory += sign * value;
   updateMemoryIndicator();
+}
+
+window.memoryAdd = function () {
+  addToMemory(1);
 };
 
 window.memorySubtract = function () {
-  const value = parseFloat(display.value) || 0;
-  memory -= value;
-  updateMemoryIndicator();
+  addToMemory(-1);
 };
-// Subtracts the current display value from the memory
-function memorySubtract() {
-  const value = parseFloat(display.value) || 0;
-  memory -= value;
-  updateMemoryIndicator();
-}
 // ------------------------------
 // Answer Preview (live result before = is pressed)
 // ------------------------------
@@ -5088,13 +5103,26 @@ function matrixInverse() {
     [...r, ...Array.from({ length: n }, (_, j) => i === j ? 1 : 0)]
   );
 
-  for (let i = 0; i < n; i++) {
-    let pivot = M[i][i];
+  // Pivots are judged relative to the size of their row, so that rounding noise
+  // in a singular matrix is not mistaken for a pivot
+  const scale = A.map(r => Math.max(...r.map(Math.abs)));
+  const pivotSize = (row, col) => Math.abs(M[row][col]) / scale[row];
 
-    if (pivot === 0) {
+  for (let i = 0; i < n; i++) {
+    // Swap in the row with the largest pivot
+    let best = i;
+    for (let k = i + 1; k < n; k++) {
+      if (pivotSize(k, i) > pivotSize(best, i)) best = k;
+    }
+
+    if (!(pivotSize(best, i) > 1e-14)) {
       showMatrixResult("Not invertible");
       return;
     }
+
+    [M[i], M[best]] = [M[best], M[i]];
+    [scale[i], scale[best]] = [scale[best], scale[i]];
+    const pivot = M[i][i];
 
     for (let j = 0; j < 2 * n; j++) M[i][j] /= pivot;
 
@@ -5107,7 +5135,8 @@ function matrixInverse() {
     }
   }
 
-  const inv = M.map(r => r.slice(n));
+  // 12 significant digits hide floating-point noise such as 0.6000000000000001
+  const inv = M.map(r => r.slice(n).map(v => Number(v.toPrecision(12))));
   showMatrixResult(inv);
 }
 // =============================
@@ -5681,6 +5710,40 @@ function dedupeCloseValues(values, tolerance) {
   return unique;
 }
 
+// Narrows [left, right] down to the extremum inside it. Returns null at a break
+// in the curve, such as the poles of 1/x and tan(x).
+function refineExtremum(expression, left, right, type, xStep) {
+  const sign = type === 'max' ? 1 : -1;
+
+  for (let i = 0; i < 60; i++) {
+    const third = (right - left) / 3;
+    const a = evaluateFunction(expression, left + third);
+    const b = evaluateFunction(expression, right - third);
+    if (a === null || b === null) return null;
+    if (sign * a <= sign * b) left += third;
+    if (sign * a >= sign * b) right -= third;
+  }
+
+  const x = (left + right) / 2;
+  const y = evaluateFunction(expression, x);
+  if (y === null) return null;
+
+  // On a continuous curve the difference shrinks close to the extremum
+  const difference = distance => Math.max(
+    ...[x - distance, x + distance].map(near => {
+      const value = evaluateFunction(expression, near);
+      return value === null ? 0 : Math.abs(value - y);
+    })
+  );
+  return difference(xStep / 1000) <= difference(xStep) / 2 ? { x, y } : null;
+}
+
+// Three decimals, without showing a tiny negative number as "-0.000"
+function formatCoordinate(value) {
+  const text = value.toFixed(3);
+  return text === '-0.000' ? '0.000' : text;
+}
+
 function findExtrema() {
   if (graphFunctions.length === 0) {
     alert('Add at least one function first.');
@@ -5692,22 +5755,33 @@ function findExtrema() {
   const steps = 600;
   const xStep = (graphBounds.xMax - graphBounds.xMin) / steps;
 
-  for (let i = 1; i < steps; i++) {
-    const x = graphBounds.xMin + i * xStep;
-    const h = xStep;
-    const f1 = evaluateFunction(expression, x - h);
-    const f2 = evaluateFunction(expression, x + h);
-    if (f1 === null || f2 === null) continue;
-    const d1 = (evaluateFunction(expression, x - 2 * h) - f1) / (2 * h);
-    const d2 = (f2 - evaluateFunction(expression, x + 2 * h)) / (2 * h);
-    if (!Number.isFinite(d1) || !Number.isFinite(d2)) continue;
+  // Walk along the curve; an extremum lies wherever it changes direction
+  let previous = null;
+  let direction = 0;
+  let turnStart = 0;
 
-    if (d1 * d2 < 0) {
-      const y = evaluateFunction(expression, x);
-      if (y !== null) {
-        criticalPoints.push({ x, y, type: d1 > 0 ? 'max' : 'min' });
-      }
+  for (let i = 0; i <= steps; i++) {
+    const x = graphBounds.xMin + i * xStep;
+    const y = evaluateFunction(expression, x);
+    if (y === null || previous === null) {
+      previous = y === null ? null : { x, y };
+      direction = 0;
+      continue;
     }
+
+    const change = y - previous.y;
+    const noise = 1e-12 * Math.max(Math.abs(y), Math.abs(previous.y));
+    if (Math.abs(change) > noise) {
+      const newDirection = Math.sign(change);
+      if (direction !== 0 && newDirection !== direction) {
+        const type = direction > 0 ? 'max' : 'min';
+        const point = refineExtremum(expression, turnStart, x, type, xStep);
+        if (point) criticalPoints.push({ ...point, type });
+      }
+      direction = newDirection;
+      turnStart = previous.x;
+    }
+    previous = { x, y };
   }
 
   const result = document.getElementById('analysis-result');
@@ -5718,7 +5792,7 @@ function findExtrema() {
     } else {
       pointAnalysis.textContent = criticalPoints
         .slice(0, 6)
-        .map(point => `${point.type} at (${point.x.toFixed(3)}, ${point.y.toFixed(3)})`)
+        .map(point => `${point.type} at (${formatCoordinate(point.x)}, ${formatCoordinate(point.y)})`)
         .join(' | ');
     }
     result.style.display = 'block';
