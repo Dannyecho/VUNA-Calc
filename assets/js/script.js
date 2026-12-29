@@ -5157,6 +5157,13 @@ let graphBounds = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
 let isGraphPanning = false;
 let graphPanStart = { x: 0, y: 0, bounds: null };
 
+// A wide graph is only a thin strip on a phone, so phones get a tall one
+function fitGraphToScreen(isPhone) {
+  graphCanvas.width = isPhone ? 600 : 800;
+  graphCanvas.height = isPhone ? 700 : 500;
+  updateGraph();
+}
+
 function initGraphingCalculator() {
   graphCanvas = document.getElementById('graph-canvas');
   if (!graphCanvas) return;
@@ -5179,7 +5186,9 @@ function initGraphingCalculator() {
     });
   }
 
-  updateGraph();
+  const phone = window.matchMedia('(max-width: 575.98px)');
+  phone.addEventListener('change', () => fitGraphToScreen(phone.matches));
+  fitGraphToScreen(phone.matches);
 }
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -5808,6 +5817,13 @@ function loadPreset(expression) {
   const input = document.getElementById('graph-function');
   if (!input) return;
   input.value = expression;
+  if (graphFunctions.some(item => item.expression === expression)) return;
+
+  addFunction();
+
+  // The next quick function gets the next color, so the curves can be told apart
+  const color = document.getElementById('function-color');
+  color.selectedIndex = (color.selectedIndex + 1) % color.options.length;
 }
 
 function exportGraph(format) {

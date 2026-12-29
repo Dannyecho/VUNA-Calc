@@ -320,6 +320,19 @@ test("currency rates load without a popup", async () => {
   assert.deepEqual(alerts, []);
 });
 
+test("quick functions are plotted once, each in the next color", () => {
+  const { app, element } = loadCalculator();
+  const color = element("function-color");
+  color.options = ["red", "teal"];
+  color.selectedIndex = 0;
+  app.loadPreset("sin(x)");
+  app.loadPreset("sin(x)");
+  assert.equal(element("graph-function").value, "sin(x)");
+  assert.equal(color.selectedIndex, 1);
+  app.loadPreset("x^2");
+  assert.equal(color.selectedIndex, 0);
+});
+
 test("roman numerals", () => {
   const { app } = loadCalculator();
   assert.equal(app.arabicToRoman(1994).roman, "MCMXCIV");
