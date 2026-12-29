@@ -6,21 +6,21 @@ let LAST_RESULT = 0;
 // ------------------------------
 // Theme Toggle Logic
 // ------------------------------
-function toggleTheme() {
-  const body = document.body;
+function applyTheme(dark) {
+  document.body.classList.toggle("dark-mode", dark);
+  // Bootstrap colors its own components from this attribute
+  document.body.setAttribute("data-bs-theme", dark ? "dark" : "light");
+
   const btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  btn.innerHTML = dark ? "☀️" : "🌙";
+  btn.title = dark ? "Switch to light mode" : "Switch to dark mode";
+}
 
-  body.classList.toggle("dark-mode");
-
-  if (body.classList.contains("dark-mode")) {
-    btn.innerHTML = "☀️";
-    btn.title = "Switch to light mode";
-    localStorage.setItem("theme", "dark");
-  } else {
-    btn.innerHTML = "🌙";
-    btn.title = "Switch to dark mode";
-    localStorage.setItem("theme", "light");
-  }
+function toggleTheme() {
+  const dark = !document.body.classList.contains("dark-mode");
+  applyTheme(dark);
+  localStorage.setItem("theme", dark ? "dark" : "light");
 }
 // ===============================
 // AGE CALCULATOR FUNCTIONALITY
@@ -372,20 +372,7 @@ function fetchCurrencyRates() {
 
 // Set theme on page load from localStorage
 window.addEventListener("DOMContentLoaded", function () {
-  const theme = localStorage.getItem("theme");
-  const body = document.body;
-  const btn = document.getElementById("theme-toggle");
-
-  if (btn) {
-    if (theme === "dark") {
-      body.classList.add("dark-mode");
-      btn.innerHTML = "☀️";
-      btn.title = "Switch to light mode";
-    } else {
-      btn.innerHTML = "🌙";
-      btn.title = "Switch to dark mode";
-    }
-  }
+  applyTheme(localStorage.getItem("theme") === "dark");
 });
 
 // ------------------------------
@@ -4403,8 +4390,8 @@ function checkFibonacciNumber() {
     ? "YES ✓"
     : "NO ✗";
   document.getElementById("fib-check-answer").style.color = isFib
-    ? "#198754"
-    : "#dc3545";
+    ? "var(--bs-form-valid-color)"
+    : "var(--bs-form-invalid-color)";
   resultDiv.style.display = "block";
 
   // Add to history

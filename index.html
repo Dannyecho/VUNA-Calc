@@ -330,7 +330,12 @@
       z-index: 1000;
     }
 
+    /* Bootstrap's own dark theme is switched on by applyTheme() in script.js;
+       these rules cover the app's own colors */
     body.dark-mode {
+      --bs-body-bg: #262626;
+      --bs-body-color: #e0e0e0;
+      --bs-tertiary-bg: #333333;
       background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
       color: #e0e0e0;
     }
@@ -380,6 +385,166 @@
       background-color: #555555;
       color: #e0e0e0;
       border-color: #0d6efd;
+    }
+
+    body.dark-mode .group-header,
+    body.dark-mode .history-item-expression {
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .bg-white {
+      background-color: rgba(45, 45, 45, 0.9) !important;
+    }
+
+    body.dark-mode .bg-light {
+      background-color: #333333 !important;
+    }
+
+    body.dark-mode .text-dark:not(.bg-warning) {
+      color: #e0e0e0 !important;
+    }
+
+    body.dark-mode .text-secondary,
+    body.dark-mode .text-muted {
+      color: #adb5bd !important;
+    }
+
+    body.dark-mode .table-light {
+      --bs-table-bg: #3a3a3a;
+      --bs-table-color: #e0e0e0;
+      --bs-table-border-color: #555555;
+    }
+
+    body.dark-mode .word-display-area {
+      background: #333333;
+      border-color: rgba(110, 168, 254, 0.3);
+    }
+
+    body.dark-mode #word-result,
+    body.dark-mode .history-item-words,
+    body.dark-mode .camera-solver-status {
+      color: #ced4da;
+    }
+
+    body.dark-mode #word-result strong,
+    body.dark-mode .chip .chip-val,
+    body.dark-mode .highlight-box strong,
+    body.dark-mode .adc-tab.active,
+    body.dark-mode .camera-solver-input {
+      color: #6ea8fe;
+    }
+
+    body.dark-mode .history-item-time,
+    body.dark-mode .remark-text,
+    body.dark-mode .chip .chip-lbl,
+    body.dark-mode .year-bar-label,
+    body.dark-mode .adc-tab {
+      color: #adb5bd;
+    }
+
+    /* Keys and buttons */
+    body.dark-mode .btn-operator,
+    body.dark-mode .btn-remark {
+      background: #22344d;
+      color: #8bb9fe;
+    }
+
+    body.dark-mode .btn-operator:hover,
+    body.dark-mode .btn-remark:hover {
+      background: #2b4263;
+    }
+
+    body.dark-mode .btn-action,
+    body.dark-mode .btn-delete {
+      background: #45292b;
+      color: #ff9b9b;
+    }
+
+    body.dark-mode .btn-action:hover,
+    body.dark-mode .btn-delete:hover {
+      background: #573335;
+    }
+
+    body.dark-mode .btn-special {
+      background: #213c2e;
+      color: #7fd6aa;
+    }
+
+    body.dark-mode .btn-special:hover {
+      background: #2a4c3a;
+    }
+
+    body.dark-mode .btn-outline-primary {
+      --bs-btn-color: #6ea8fe;
+    }
+
+    body.dark-mode .btn-outline-secondary {
+      --bs-btn-color: #ced4da;
+    }
+
+    /* These sit on top of the graph, which stays white like paper */
+    body.dark-mode .graph-controls .btn {
+      background: #333333;
+    }
+
+    /* History, date tools and camera solver */
+    body.dark-mode .history-item,
+    body.dark-mode .adc-card,
+    body.dark-mode .camera-solver-card {
+      background: #2d2d2d;
+    }
+
+    body.dark-mode .history-item {
+      background: #3a3a3a;
+    }
+
+    body.dark-mode .remark-box input,
+    body.dark-mode .camera-solver-input {
+      background: #444444;
+      border-color: #555555;
+    }
+
+    body.dark-mode .remark-box input {
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .chip {
+      background: #22344d;
+    }
+
+    body.dark-mode .highlight-box,
+    body.dark-mode .camera-solver-result {
+      background: #333333;
+    }
+
+    body.dark-mode .adc-tabs {
+      background: #333333;
+      border-bottom-color: #555555;
+    }
+
+    body.dark-mode .adc-tab.active {
+      background: #2d2d2d;
+    }
+
+    body.dark-mode .adc-tab:hover:not(.active) {
+      background: #444444;
+      color: #e0e0e0;
+    }
+
+    body.dark-mode .ring-bg {
+      stroke: #444444;
+    }
+
+    body.dark-mode .ring-text {
+      fill: #e0e0e0;
+    }
+
+    body.dark-mode .ring-sub {
+      fill: #adb5bd;
+    }
+
+    body.dark-mode .adc-error {
+      color: #ff9b9b;
     }
 
     #hausa-btn {
@@ -1012,7 +1177,7 @@
                   <!-- Geometry Modal -->
                   <div id="geometryModal"
                     style="display:none;position:fixed;top:0; left:0;width:100%; height:100%;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:9999;">
-                    <div style="background:white;padding:20px;width:300px;border-radius:15px;">
+                    <div style="background:var(--bs-body-bg);padding:20px;width:300px;border-radius:15px;">
                       <h5 class="text-center mb-3">Geometry Formulas</h5>
                       <select id="shapeSelect" class="form-control mb-2" onchange="updateGeometryInputs()">
                         <option value="">Select Formula</option>
@@ -1485,7 +1650,7 @@
                                     <div class="mb-2"><strong>Absolute Change:</strong> <span
                                         id="pc-absolute-change">0</span></div>
                                     <div><strong>Description:</strong> <span id="pc-description"
-                                        style="font-style: italic; color: #555;"></span></div>
+                                        style="font-style: italic; color: var(--bs-secondary-color);"></span></div>
                                   </div>
                                   <div class="alert alert-light py-2 px-3 mt-3 mb-0 border" style="font-size: 0.85rem;">
                                     <strong>Examples:</strong><br>
@@ -1583,7 +1748,7 @@
                                     <div class="mb-2"><strong>Discriminant (D):</strong> <span
                                         id="quad-discriminant"></span></div>
                                     <div><strong>Description:</strong> <span id="quad-description"
-                                        style="font-style: italic; color: #555;"></span></div>
+                                        style="font-style: italic; color: var(--bs-secondary-color);"></span></div>
                                   </div>
 
                                   <!-- Examples -->
@@ -1647,7 +1812,7 @@
                                   <div id="cubic-result" class="alert alert-info py-2 px-3 mb-0" style="display: none;">
                                     <div class="mb-2"><strong>Roots:</strong> <span id="cubic-roots-value"></span></div>
                                     <div><strong>Description:</strong> <span id="cubic-description"
-                                        style="font-style: italic; color: #555;"></span></div>
+                                        style="font-style: italic; color: var(--bs-secondary-color);"></span></div>
                                   </div>
 
                                   <!-- Examples -->
@@ -1721,7 +1886,7 @@
                                     <div class="mb-2"><strong>Roots:</strong> <span id="quartic-roots-value"></span>
                                     </div>
                                     <div><strong>Description:</strong> <span id="quartic-description"
-                                        style="font-style: italic; color: #555;"></span></div>
+                                        style="font-style: italic; color: var(--bs-secondary-color);"></span></div>
                                   </div>
 
                                   <!-- Examples -->
@@ -3065,7 +3230,7 @@
                   <div>
                     <p class="text-muted mb-3" style="letter-spacing:1px; display: inline-block;">CALCULATION
                       HISTORY <button id="clear-history-btn"
-                        style="color: red; outline: none; background-color: transparent; border: none;"
+                        style="color: var(--bs-form-invalid-color); outline: none; background-color: transparent; border: none;"
                         onclick="clearHistory()">Clear All</button></p>
                     <div id="history-list"></div>
                   </div>
@@ -3271,7 +3436,7 @@
                       <div id="adc-dow-results" style="display:none;">
 
                         <div class="chip-row">
-                          <div class="chip" style="flex:2 1 180px; background:#e7f1ff;">
+                          <div class="chip" style="flex:2 1 180px;">
                             <span class="chip-val" style="font-size:1.7rem;" id="adc-dow-day">—</span>
                             <span class="chip-lbl">Day of week</span>
                           </div>
