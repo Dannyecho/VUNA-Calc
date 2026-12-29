@@ -490,3 +490,36 @@ test("every unit offered by the converter has a conversion factor", () => {
     }
   }
 });
+
+test("converter results keep small values readable", () => {
+  const { app } = loadCalculator();
+  checkAll(
+    [
+      [3.10686, "3.1069"],
+      [0, "0.0000"],
+      [0.5, "0.5000"],
+      [0.0123456, "0.01235"],
+      [1 / 2.58999e6, "3.861e-7"],
+      [-0.0001234567, "-0.0001235"],
+    ],
+    app.formatResult,
+  );
+});
+
+test("every form field in index.html has a label", () => {
+  const html = fs
+    .readFileSync(path.join(root, "index.html"), "utf8")
+    .replace(/<!--[\s\S]*?-->/g, "");
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  const labelled = [...html.matchAll(/<label\b[^>]*\sfor="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  assert.deepEqual(labelled.filter((id) => !ids.has(id)), []);
+  const unlabelled = [...html.matchAll(/<(?:input|select|textarea)\b[^>]*>/g)]
+    .map((m) => m[0])
+    .filter((tag) => {
+      const id = tag.match(/\sid="([^"]+)"/)?.[1];
+      return !tag.includes("aria-label=") && !labelled.includes(id);
+    });
+  assert.deepEqual(unlabelled, []);
+});

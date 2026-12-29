@@ -210,7 +210,6 @@ function convertUnit(type) {
     const meters = value * unitConversions["length"][fromUnit];
     const result = meters / unitConversions["length"][toUnit];
     document.getElementById("length-result").textContent = formatResult(result);
-    updateExampleConversion(result);
   } else if (type === "weight") {
     const value =
       parseFloat(document.getElementById("weight-value").value) || 0;
@@ -312,21 +311,11 @@ window.addEventListener("DOMContentLoaded", function () {
 });
 
 function formatResult(value) {
-  return value.toFixed(4);
-  const rounded = Math.round(value * 1000) / 1000;
-
-  // 👉 Update Yoruba display globally
-  const yorubaEl = document.getElementById("word-result");
-  if (yorubaEl) {
-    yorubaEl.textContent = numberToYoruba(Math.floor(rounded));
+  // Four decimals would show a small result such as 1 m² in mi² as 0.0000
+  if (value !== 0 && Math.abs(value) < 0.1) {
+    return Number(value.toPrecision(4)).toString();
   }
-
-  return rounded;
-}
-
-function updateExampleConversion(value) {
-  document.getElementById("example-result").textContent = formatResult(value);
-  document.getElementById("example-add").textContent = formatResult(value + 10);
+  return value.toFixed(4);
 }
 
 function fetchCurrencyRates() {
@@ -3958,27 +3947,31 @@ let currentDP = 2;
 function setDP(dp) {
   currentDP = dp;
   document.getElementById("dpLabel").textContent = dp + "dp";
-  document.getElementById("dpDropdownMenu").style.display = "none";
+  showDPDropdown(false);
   roundToDecimal(dp);
 }
 
 function roundToDecimal(dp) {
-  const val = parseFloat(document.getElementById("result").value);
+  const val = resolveExpression();
   if (isNaN(val)) return;
   document.getElementById("result").value = val.toFixed(dp);
+}
+
+function showDPDropdown(open) {
+  const menu = document.getElementById("dpDropdownMenu");
+  if (!menu) return;
+  menu.style.display = open ? "block" : "none";
+  document.getElementById("dpMainBtn").setAttribute("aria-expanded", open);
 }
 
 function toggleDPDropdown(event) {
   event.stopPropagation();
   const menu = document.getElementById("dpDropdownMenu");
-  menu.style.display = menu.style.display === "block" ? "none" : "block";
+  showDPDropdown(menu.style.display === "none");
 }
 
 // Close when clicking anywhere outside the dropdown
-document.addEventListener("click", function () {
-  const menu = document.getElementById("dpDropdownMenu");
-  if (menu) menu.style.display = "none";
-});
+document.addEventListener("click", () => showDPDropdown(false));
 
 // ========================================================
 // ================= FORMULA CALCULATOR ===================

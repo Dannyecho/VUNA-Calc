@@ -314,6 +314,43 @@
       background: #d1f0dd;
     }
 
+    .dp-picker {
+      position: relative;
+    }
+
+    .dp-picker .btn {
+      width: 100%;
+    }
+
+    .dp-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 999;
+      padding: 4px;
+      background: var(--bs-body-bg);
+      border: 1px solid var(--bs-border-color);
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .dp-menu button {
+      display: block;
+      width: 100%;
+      padding: 10px 0;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--bs-body-color);
+      font-weight: 600;
+    }
+
+    .dp-menu button:hover,
+    .dp-menu button:focus-visible {
+      background: var(--bs-secondary-bg);
+    }
+
     .group-header {
       color: #495057;
       font-weight: 700;
@@ -1225,7 +1262,7 @@
                     style="display:none;position:fixed;top:0; left:0;width:100%; height:100%;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:9999;">
                     <div style="background:var(--bs-body-bg);padding:20px;width:300px;border-radius:15px;">
                       <h5 class="text-center mb-3">Geometry Formulas</h5>
-                      <select id="shapeSelect" class="form-control mb-2" onchange="updateGeometryInputs()">
+                      <select id="shapeSelect" aria-label="Geometry formula" class="form-control mb-2" onchange="updateGeometryInputs()">
                         <option value="">Select Formula</option>
                         <option value="rectangle">Area of Rectangle</option>
                         <option value="triangle">Area of Triangle</option>
@@ -1236,8 +1273,8 @@
                         <option value="cubeVolume">Volume of Cube</option>
                         <option value="cylinderVolume">Volume of Cylinder</option>
                       </select>
-                      <input type="number" id="input1" class="form-control mb-2" placeholder="Value 1">
-                      <input type="number" id="input2" class="form-control mb-2" placeholder="Value 2">
+                      <input type="number" id="input1" aria-label="Value 1" class="form-control mb-2" placeholder="Value 1">
+                      <input type="number" id="input2" aria-label="Value 2" class="form-control mb-2" placeholder="Value 2">
                       <button class="btn btn-primary w-100 mb-2" onclick="calculateGeometry()">Calculate</button>
                       <button class="btn btn-secondary w-100" onclick="closeGeometry()">Close</button>
                     </div>
@@ -1269,13 +1306,13 @@
                           onclick="document.getElementById('cameraSolverUpload').click()">Upload Image</button>
                       </div>
 
-                      <input id="cameraSolverUpload" type="file" accept="image/*" class="d-none"
+                      <input id="cameraSolverUpload" aria-label="Image of an expression" type="file" accept="image/*" class="d-none"
                         onchange="loadCameraSolverImage(event)">
 
                       <div id="cameraSolverStatus" class="camera-solver-status">Camera is idle.</div>
                       <div id="cameraSolverResult" class="camera-solver-result d-none">
                         <div class="small text-muted mb-1">Recognized expression</div>
-                        <textarea id="cameraSolverExpression" class="camera-solver-input" rows="3"
+                        <textarea id="cameraSolverExpression" aria-label="Recognized expression" class="camera-solver-input" rows="3"
                           placeholder="OCR result will appear here for editing"></textarea>
                       </div>
                     </div>
@@ -1345,17 +1382,17 @@
                     <button class="btn btn-special" onclick="memorySubtract()">M-</button>
 
                     <!-- Rounding, voice, camera and geometry -->
-                    <div class="btn-group" role="" style="position:relative;">
-                      <button class="btn btn-special" id="dpMainBtn" onclick="toggleDPDropdown(event)">
-                        ⌃ <span id="dpLabel">2dp</span> ▾
+                    <div class="dp-picker">
+                      <button class="btn btn-special" id="dpMainBtn" onclick="toggleDPDropdown(event)" aria-expanded="false"
+                        aria-controls="dpDropdownMenu" title="Round to decimal places">
+                        <span id="dpLabel">2dp</span>&nbsp;▾
                       </button>
 
-                      <ul id="dpDropdownMenu"
-                        style="display:none; position:absolute; top:100%; left:0; list-style:none; padding:4px 0; margin:0; z-index:999; min-width:80px;">
-                        <li class="btn btn-special"><a href="#" onclick="setDP(1); return false;">⌃ 1dp</a></li>
-                        <li class="btn btn-special"><a href="#" onclick="setDP(2); return false;">⌃ 2dp</a></li>
-                        <li class="btn btn-special"><a href="#" onclick="setDP(3); return false;">⌃ 3dp</a></li>
-                      </ul>
+                      <div id="dpDropdownMenu" class="dp-menu" style="display:none;">
+                        <button onclick="setDP(1)">1dp</button>
+                        <button onclick="setDP(2)">2dp</button>
+                        <button onclick="setDP(3)">3dp</button>
+                      </div>
                     </div>
                     <button id="voice-input-btn" class="btn btn-special" aria-label="Speak calculation input"
                       onclick="startVoiceInput()">🎙️</button>
@@ -1382,11 +1419,11 @@
                             <div class="accordion-body">
                               <!-- Length Conversion -->
                               <div class="mb-3">
-                                <label class="form-label small" style="font-weight: 600;">Length</label>
+                                <label for="length-value" class="form-label small" style="font-weight: 600;">Length</label>
                                 <div class="input-group input-group-sm">
                                   <input type="number" class="form-control" id="length-value" placeholder="Value"
                                     value="1" oninput="convertUnit('length')">
-                                  <select class="form-select form-select-sm" id="from-length"
+                                  <select class="form-select form-select-sm" id="from-length" aria-label="Length: convert from"
                                     onchange="convertUnit('length')">
                                     <option value="km">km</option>
                                     <option value="m">m</option>
@@ -1396,7 +1433,7 @@
                                     <option value="inch">inches</option>
                                   </select>
                                   <span class="input-group-text">→</span>
-                                  <select class="form-select form-select-sm" id="to-length"
+                                  <select class="form-select form-select-sm" id="to-length" aria-label="Length: convert to"
                                     onchange="convertUnit('length')">
                                     <option value="mile">miles</option>
                                     <option value="km">km</option>
@@ -1411,11 +1448,11 @@
 
                               <!-- Weight Conversion -->
                               <div class="mb-3">
-                                <label class="form-label small" style="font-weight: 600;">Weight</label>
+                                <label for="weight-value" class="form-label small" style="font-weight: 600;">Weight</label>
                                 <div class="input-group input-group-sm">
                                   <input type="number" class="form-control" id="weight-value" placeholder="Value"
                                     value="1" oninput="convertUnit('weight')">
-                                  <select class="form-select form-select-sm" id="from-weight"
+                                  <select class="form-select form-select-sm" id="from-weight" aria-label="Weight: convert from"
                                     onchange="convertUnit('weight')">
                                     <option value="kg">kg</option>
                                     <option value="g">g</option>
@@ -1423,7 +1460,7 @@
                                     <option value="oz">ounces</option>
                                   </select>
                                   <span class="input-group-text">→</span>
-                                  <select class="form-select form-select-sm" id="to-weight"
+                                  <select class="form-select form-select-sm" id="to-weight" aria-label="Weight: convert to"
                                     onchange="convertUnit('weight')">
                                     <option value="lb">pounds</option>
                                     <option value="kg">kg</option>
@@ -1436,18 +1473,18 @@
 
                               <!-- Temperature Conversion -->
                               <div class="mb-3">
-                                <label class="form-label small" style="font-weight: 600;">Temperature</label>
+                                <label for="temp-value" class="form-label small" style="font-weight: 600;">Temperature</label>
                                 <div class="input-group input-group-sm">
                                   <input type="number" class="form-control" id="temp-value" placeholder="Value"
                                     value="0" oninput="convertUnit('temperature')">
-                                  <select class="form-select form-select-sm" id="from-temp"
+                                  <select class="form-select form-select-sm" id="from-temp" aria-label="Temperature: convert from"
                                     onchange="convertUnit('temperature')">
                                     <option value="C">°C</option>
                                     <option value="F">°F</option>
                                     <option value="K">K</option>
                                   </select>
                                   <span class="input-group-text">→</span>
-                                  <select class="form-select form-select-sm" id="to-temp"
+                                  <select class="form-select form-select-sm" id="to-temp" aria-label="Temperature: convert to"
                                     onchange="convertUnit('temperature')">
                                     <option value="F">°F</option>
                                     <option value="C">°C</option>
@@ -1459,11 +1496,11 @@
 
                               <!-- Currency Conversion -->
                               <div class="mb-3">
-                                <label class="form-label small" style="font-weight: 600;">Currency</label>
+                                <label for="currency-value" class="form-label small" style="font-weight: 600;">Currency</label>
                                 <div class="input-group input-group-sm">
                                   <input type="number" class="form-control" id="currency-value" placeholder="Amount"
                                     value="1" oninput="convertUnit('currency')">
-                                  <select class="form-select form-select-sm" id="from-currency"
+                                  <select class="form-select form-select-sm" id="from-currency" aria-label="Currency: convert from"
                                     onchange="convertUnit('currency')">
                                     <option value="USD">USD</option>
                                     <option value="EUR">EUR</option>
@@ -1474,7 +1511,7 @@
                                     <option value="NGN">NGN</option>
                                   </select>
                                   <span class="input-group-text">→</span>
-                                  <select class="form-select form-select-sm" id="to-currency"
+                                  <select class="form-select form-select-sm" id="to-currency" aria-label="Currency: convert to"
                                     onchange="convertUnit('currency')">
                                     <option value="EUR">EUR</option>
                                     <option value="USD">USD</option>
@@ -1492,11 +1529,11 @@
                               </div>
                               <!-- Area Conversion -->
                               <div class="mb-3">
-                                <label class="form-label small" style="font-weight: 600;">Area</label>
+                                <label for="area-value" class="form-label small" style="font-weight: 600;">Area</label>
                                 <div class="input-group input-group-sm">
                                   <input type="number" class="form-control" id="area-value" placeholder="Value"
                                     value="1" oninput="convertUnit('area')">
-                                  <select class="form-select form-select-sm" id="from-area"
+                                  <select class="form-select form-select-sm" id="from-area" aria-label="Area: convert from"
                                     onchange="convertUnit('area')">
                                     <option value="sqm">m²</option>
                                     <option value="sqkm">km²</option>
@@ -1508,7 +1545,7 @@
                                     <option value="acre">acre</option>
                                   </select>
                                   <span class="input-group-text">→</span>
-                                  <select class="form-select form-select-sm" id="to-area"
+                                  <select class="form-select form-select-sm" id="to-area" aria-label="Area: convert to"
                                     onchange="convertUnit('area')">
                                     <option value="sqmile">mi²</option>
                                     <option value="sqm">m²</option>
@@ -1524,11 +1561,11 @@
                               </div>
                               <!-- Data Storage Conversion -->
                               <div class="mb-3">
-                                <label class="form-label small" style="font-weight: 600;">Data Storage</label>
+                                <label for="data-value" class="form-label small" style="font-weight: 600;">Data Storage</label>
                                 <div class="input-group input-group-sm">
                                   <input type="number" class="form-control" id="data-value" placeholder="Value"
                                     value="1" oninput="convertUnit('data')">
-                                  <select class="form-select form-select-sm" id="from-data"
+                                  <select class="form-select form-select-sm" id="from-data" aria-label="Data storage: convert from"
                                     onchange="convertUnit('data')">
                                     <option value="bit">bit</option>
                                     <option value="byte">B</option>
@@ -1538,7 +1575,7 @@
                                     <option value="tb">TB</option>
                                   </select>
                                   <span class="input-group-text">→</span>
-                                  <select class="form-select form-select-sm" id="to-data"
+                                  <select class="form-select form-select-sm" id="to-data" aria-label="Data storage: convert to"
                                     onchange="convertUnit('data')">
                                     <option value="byte">B</option>
                                     <option value="bit">bit</option>
@@ -1551,10 +1588,9 @@
                                 </div>
                               </div>
 
-                              <!-- Quick Conversion Examples -->
+                              <!-- Quick Conversion Example -->
                               <div class="alert alert-info alert-sm py-2 px-3 mb-0" style="font-size: 0.85rem;">
-                                <strong>Examples:</strong> "5 km to miles" → <span id="example-result">3.11</span> | Add
-                                10 → <span id="example-add">13.11</span>
+                                <strong>Example:</strong> 5 km = 3.1069 miles
                               </div>
                             </div>
                           </div>
@@ -1572,14 +1608,14 @@
                             data-bs-parent="#converterAccordion">
                             <div class="accordion-body">
                               <div class="mt-3">
-                                <select class="form-select mb-2" id="formulaCategory">
+                                <select class="form-select mb-2" id="formulaCategory" aria-label="Formula category">
                                   <option value="">Select Formula Category</option>
                                   <option value="geometry">Geometry</option>
                                   <option value="finance">Finance</option>
                                   <option value="algebra">Algebra</option>
                                 </select>
 
-                                <select class="form-select mb-2" id="formulaSelect">
+                                <select class="form-select mb-2" id="formulaSelect" aria-label="Formula">
                                   <option value="">Select Formula</option>
                                 </select>
 
@@ -1609,7 +1645,7 @@
                               <div class="accordion-body">
                                 <!-- Category Selection -->
                                 <div class="mb-3">
-                                  <label class="form-label small" style="font-weight: 600;">Select Category</label>
+                                  <label for="physics-category" class="form-label small" style="font-weight: 600;">Select Category</label>
                                   <select class="form-select form-select-sm" id="physics-category"
                                     onchange="updatePhysicsFormulas()">
                                     <option value="">-- Select Category --</option>
@@ -1622,7 +1658,7 @@
 
                                 <!-- Formula Selection -->
                                 <div class="mb-3">
-                                  <label class="form-label small" style="font-weight: 600;">Select Formula</label>
+                                  <label for="physics-formula" class="form-label small" style="font-weight: 600;">Select Formula</label>
                                   <select class="form-select form-select-sm" id="physics-formula"
                                     onchange="updatePhysicsInputs()">
                                     <option value="">-- Select Formula --</option>
@@ -1675,12 +1711,12 @@
 
                                   <!-- Original Value -->
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">Original Value</label>
+                                    <label for="pc-original" class="form-label small" style="font-weight: 600;">Original Value</label>
                                     <input type="number" class="form-control" id="pc-original"
                                       placeholder="Enter original value" value="100">
                                   </div>
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">New Value</label>
+                                    <label for="pc-new" class="form-label small" style="font-weight: 600;">New Value</label>
                                     <input type="number" class="form-control" id="pc-new" placeholder="Enter new value"
                                       value="150">
                                   </div>
@@ -1719,12 +1755,12 @@
                               <div id="collapseMatrix" class="accordion-collapse collapse">
                                 <div class="accordion-body">
 
-                                  <label class="small fw-bold">Matrix A</label>
+                                  <label for="matrixA" class="small fw-bold">Matrix A</label>
                                   <textarea id="matrixA" class="form-control mb-2" rows="3" placeholder="Example:
                         1 2
                         3 4"></textarea>
 
-                                  <label class="small fw-bold">Matrix B</label>
+                                  <label for="matrixB" class="small fw-bold">Matrix B</label>
                                   <textarea id="matrixB" class="form-control mb-2" rows="3"
                                     placeholder="Optional for add/multiply"></textarea>
 
@@ -1766,15 +1802,15 @@
 
                                   <div class="row g-2 mb-3">
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">a</label>
+                                      <label for="quad-a" class="form-label small" style="font-weight: 600;">a</label>
                                       <input type="number" class="form-control" id="quad-a" placeholder="1" value="1">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">b</label>
+                                      <label for="quad-b" class="form-label small" style="font-weight: 600;">b</label>
                                       <input type="number" class="form-control" id="quad-b" placeholder="5" value="5">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">c</label>
+                                      <label for="quad-c" class="form-label small" style="font-weight: 600;">c</label>
                                       <input type="number" class="form-control" id="quad-c" placeholder="6" value="6">
                                     </div>
                                   </div>
@@ -1828,19 +1864,19 @@
 
                                   <div class="row g-2 mb-3">
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">a</label>
+                                      <label for="cubic-a" class="form-label small" style="font-weight: 600;">a</label>
                                       <input type="number" class="form-control" id="cubic-a" placeholder="1" value="1">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">b</label>
+                                      <label for="cubic-b" class="form-label small" style="font-weight: 600;">b</label>
                                       <input type="number" class="form-control" id="cubic-b" placeholder="0" value="0">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">c</label>
+                                      <label for="cubic-c" class="form-label small" style="font-weight: 600;">c</label>
                                       <input type="number" class="form-control" id="cubic-c" placeholder="0" value="-7">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">d</label>
+                                      <label for="cubic-d" class="form-label small" style="font-weight: 600;">d</label>
                                       <input type="number" class="form-control" id="cubic-d" placeholder="0" value="6">
                                     </div>
                                   </div>
@@ -1891,27 +1927,27 @@
 
                                   <div class="row g-2 mb-3">
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">a</label>
+                                      <label for="quartic-a" class="form-label small" style="font-weight: 600;">a</label>
                                       <input type="number" class="form-control" id="quartic-a" placeholder="1"
                                         value="1">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">b</label>
+                                      <label for="quartic-b" class="form-label small" style="font-weight: 600;">b</label>
                                       <input type="number" class="form-control" id="quartic-b" placeholder="0"
                                         value="0">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">c</label>
+                                      <label for="quartic-c" class="form-label small" style="font-weight: 600;">c</label>
                                       <input type="number" class="form-control" id="quartic-c" placeholder="0"
                                         value="-13">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">d</label>
+                                      <label for="quartic-d" class="form-label small" style="font-weight: 600;">d</label>
                                       <input type="number" class="form-control" id="quartic-d" placeholder="0"
                                         value="0">
                                     </div>
                                     <div class="col">
-                                      <label class="form-label small" style="font-weight: 600;">e</label>
+                                      <label for="quartic-e" class="form-label small" style="font-weight: 600;">e</label>
                                       <input type="number" class="form-control" id="quartic-e" placeholder="0"
                                         value="36">
                                     </div>
@@ -1962,11 +1998,11 @@
                                 <div class="accordion-body">
                                   <div class="card card-body p-3">
                                     <div class="mb-2">
-                                      <label class="form-label small-label">Equation 1 (e.g. 2x+3y=6)</label>
+                                      <label for="eq1" class="form-label small-label">Equation 1 (e.g. 2x+3y=6)</label>
                                       <input type="text" class="form-control" id="eq1" placeholder="2x + 3y = 6">
                                     </div>
                                     <div class="mb-2">
-                                      <label class="form-label small-label">Equation 2 (e.g. x- y=1)</label>
+                                      <label for="eq2" class="form-label small-label">Equation 2 (e.g. x- y=1)</label>
                                       <input type="text" class="form-control" id="eq2" placeholder="x - y = 1">
                                     </div>
                                     <button class="btn btn-operator w-100" id="solve-btn"
@@ -2047,7 +2083,7 @@
 
                                   <!-- Probability Type Selection -->
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">Calculation Type</label>
+                                    <label for="probability-type" class="form-label small" style="font-weight: 600;">Calculation Type</label>
                                     <select class="form-select form-select-sm" id="probability-type"
                                       onchange="updateProbabilityInputs()">
                                       <option value="">-- Select Type --</option>
@@ -2117,7 +2153,7 @@
                                   <p class="text-muted small mb-3">Calculate mean, median, mode, standard deviation, and
                                     more</p>
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">Enter Data
+                                    <label for="stats-data-input" class="form-label small" style="font-weight: 600;">Enter Data
                                       (comma-separated)</label>
                                     <textarea class="form-control" id="stats-data-input"
                                       placeholder="e.g., 10, 20, 30, 40, 50" rows="3"></textarea>
@@ -2172,13 +2208,13 @@
                                   <p class="text-muted small mb-3">Calculate your Body Mass Index (BMI)</p>
 
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">Weight (kg)</label>
+                                    <label for="bmi-weight" class="form-label small" style="font-weight: 600;">Weight (kg)</label>
                                     <input type="number" class="form-control form-control-sm" id="bmi-weight"
                                       placeholder="e.g., 70" step="0.1" min="1">
                                   </div>
 
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">Height (cm)</label>
+                                    <label for="bmi-height" class="form-label small" style="font-weight: 600;">Height (cm)</label>
                                     <input type="number" class="form-control form-control-sm" id="bmi-height"
                                       placeholder="e.g., 175" step="0.1" min="1">
                                   </div>
@@ -2222,13 +2258,13 @@
                                     Common Multiple (LCM)</p>
 
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">First Number</label>
+                                    <label for="gcd-num1" class="form-label small" style="font-weight: 600;">First Number</label>
                                     <input type="number" class="form-control form-control-sm" id="gcd-num1"
                                       placeholder="e.g., 48" min="1" step="1">
                                   </div>
 
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">Second Number</label>
+                                    <label for="gcd-num2" class="form-label small" style="font-weight: 600;">Second Number</label>
                                     <input type="number" class="form-control form-control-sm" id="gcd-num2"
                                       placeholder="e.g., 18" min="1" step="1">
                                   </div>
@@ -2279,7 +2315,7 @@
                                   <div class="mb-4">
                                     <h6 class="text-secondary">📊 Generate Sequence</h6>
                                     <div class="mb-3">
-                                      <label class="form-label small" style="font-weight: 600;">Number of Terms</label>
+                                      <label for="fib-terms" class="form-label small" style="font-weight: 600;">Number of Terms</label>
                                       <input type="number" class="form-control form-control-sm" id="fib-terms"
                                         placeholder="e.g., 10" min="1" max="50" step="1">
                                       <small class="text-muted">Max 50 terms</small>
@@ -2301,7 +2337,7 @@
                                   <div class="mb-4">
                                     <h6 class="text-secondary">🎯 Find Nth Term</h6>
                                     <div class="mb-3">
-                                      <label class="form-label small" style="font-weight: 600;">Term Number (n)</label>
+                                      <label for="fib-nth-input" class="form-label small" style="font-weight: 600;">Term Number (n)</label>
                                       <input type="number" class="form-control form-control-sm" id="fib-nth-input"
                                         placeholder="e.g., 10" min="0" max="80" step="1">
                                       <small class="text-muted">F(0)=0, F(1)=1, F(2)=1, F(3)=2, etc. Max n=80</small>
@@ -2321,7 +2357,7 @@
                                   <div class="mb-3">
                                     <h6 class="text-secondary">✓ Check if Number is Fibonacci</h6>
                                     <div class="mb-3">
-                                      <label class="form-label small" style="font-weight: 600;">Enter a Number</label>
+                                      <label for="fib-check-input" class="form-label small" style="font-weight: 600;">Enter a Number</label>
                                       <input type="number" class="form-control form-control-sm" id="fib-check-input"
                                         placeholder="e.g., 13" min="0" step="1">
                                     </div>
@@ -2366,7 +2402,7 @@
 
                                   <!-- Input Section -->
                                   <div class="mb-3">
-                                    <label class="form-label small" style="font-weight: 600;">Enter Decimal
+                                    <label for="decimal-input" class="form-label small" style="font-weight: 600;">Enter Decimal
                                       Number</label>
                                     <input type="number" class="form-control" id="decimal-input" placeholder="e.g., 255"
                                       oninput="convertDecimal()">
@@ -2412,7 +2448,7 @@
 
                                   <div class="row mb-2">
                                     <div class="col-md-6">
-                                      <label class="form-label small mb-1" style="font-weight: 600;">Binary
+                                      <label for="binary-input" class="form-label small mb-1" style="font-weight: 600;">Binary
                                         Input</label>
                                       <input type="text" class="form-control form-control-sm" id="binary-input"
                                         placeholder="e.g., 11111111" oninput="convertFromBinary()">
@@ -2426,7 +2462,7 @@
 
                                   <div class="row mb-2">
                                     <div class="col-md-6">
-                                      <label class="form-label small mb-1" style="font-weight: 600;">Hex Input</label>
+                                      <label for="hex-input" class="form-label small mb-1" style="font-weight: 600;">Hex Input</label>
                                       <input type="text" class="form-control form-control-sm" id="hex-input"
                                         placeholder="e.g., FF" oninput="convertFromHex()">
                                     </div>
@@ -2439,7 +2475,7 @@
 
                                   <div class="row mb-3">
                                     <div class="col-md-6">
-                                      <label class="form-label small mb-1" style="font-weight: 600;">Octal Input</label>
+                                      <label for="octal-input" class="form-label small mb-1" style="font-weight: 600;">Octal Input</label>
                                       <input type="text" class="form-control form-control-sm" id="octal-input"
                                         placeholder="e.g., 377" oninput="convertFromOctal()">
                                     </div>
@@ -2457,13 +2493,13 @@
                                     representations</p>
 
                                   <div class="mb-3">
-                                    <label class="form-label small mb-1" style="font-weight: 600;">First Number</label>
+                                    <label for="bitwise-num1" class="form-label small mb-1" style="font-weight: 600;">First Number</label>
                                     <input type="number" class="form-control form-control-sm" id="bitwise-num1"
                                       placeholder="e.g., 5" value="5">
                                   </div>
 
                                   <div class="mb-3">
-                                    <label class="form-label small mb-1" style="font-weight: 600;">Second Number</label>
+                                    <label for="bitwise-num2" class="form-label small mb-1" style="font-weight: 600;">Second Number</label>
                                     <input type="number" class="form-control form-control-sm" id="bitwise-num2"
                                       placeholder="e.g., 3" value="3">
                                   </div>
@@ -2531,11 +2567,11 @@
                                   <div class="mb-4">
                                     <h6 class="text-secondary mb-2">🔢 Arabic → Roman Numeral</h6>
                                     <div class="input-group input-group-sm mb-2">
-                                      <input type="number" class="form-control" id="arabic-input"
+                                      <input type="number" class="form-control" id="arabic-input" aria-label="Arabic number to convert"
                                         placeholder="e.g., 2026" min="1" max="3999" oninput="convertArabicToRoman()">
                                       <span class="input-group-text">→</span>
                                       <input type="text" class="form-control fw-bold font-monospace bg-light"
-                                        id="roman-output" placeholder="Roman numeral" readonly>
+                                        id="roman-output" aria-label="Roman numeral result" placeholder="Roman numeral" readonly>
                                     </div>
                                     <div id="roman-breakdown" class="alert alert-info py-2 px-3 mb-0 small"
                                       style="display:none;"></div>
@@ -2546,9 +2582,9 @@
                                     <h6 class="text-secondary mb-2">🏛️ Roman Numeral → Arabic</h6>
                                     <div class="input-group input-group-sm mb-2">
                                       <input type="text" class="form-control font-monospace text-uppercase"
-                                        id="roman-input" placeholder="e.g., MMXXVI" oninput="convertRomanToArabic()">
+                                        id="roman-input" aria-label="Roman numeral to convert" placeholder="e.g., MMXXVI" oninput="convertRomanToArabic()">
                                       <span class="input-group-text">→</span>
-                                      <input type="text" class="form-control fw-bold bg-light" id="arabic-output"
+                                      <input type="text" class="form-control fw-bold bg-light" id="arabic-output" aria-label="Arabic number result"
                                         placeholder="Arabic number" readonly>
                                     </div>
                                     <div id="roman-error" class="alert alert-danger py-2 px-3 mb-0 small"
@@ -2685,7 +2721,7 @@
                                   <!-- Graph Controls -->
                                   <div class="row mb-3">
                                     <div class="col-md-8">
-                                      <label class="form-label small mb-1" style="font-weight:600;">Function</label>
+                                      <label for="graph-function" class="form-label small mb-1" style="font-weight:600;">Function</label>
                                       <div class="input-group input-group-sm">
                                         <input type="text" class="form-control" id="graph-function"
                                           placeholder="e.g., sin(x), x^2, sqrt(x)" value="sin(x)">
@@ -2696,7 +2732,7 @@
                                       </div>
                                     </div>
                                     <div class="col-md-4">
-                                      <label class="form-label small mb-1" style="font-weight:600;">Color</label>
+                                      <label for="function-color" class="form-label small mb-1" style="font-weight:600;">Color</label>
                                       <select class="form-select form-select-sm" id="function-color">
                                         <option value="#ff6b6b">Red</option>
                                         <option value="#4ecdc4">Teal</option>
@@ -2744,7 +2780,7 @@
                                   <!-- Analysis Tools -->
                                   <div class="row mb-3">
                                     <div class="col-md-6">
-                                      <label class="form-label small mb-1" style="font-weight:600;">Analysis Point
+                                      <label for="analysis-x" class="form-label small mb-1" style="font-weight:600;">Analysis Point
                                         (x)</label>
                                       <div class="input-group input-group-sm">
                                         <input type="number" class="form-control" id="analysis-x" placeholder="0"
@@ -2781,22 +2817,22 @@
                                   <!-- Graph Settings -->
                                   <div class="row mb-3">
                                     <div class="col-md-3">
-                                      <label class="form-label small mb-1" style="font-weight:600;">X Min</label>
+                                      <label for="x-min" class="form-label small mb-1" style="font-weight:600;">X Min</label>
                                       <input type="number" class="form-control form-control-sm" id="x-min" value="-10"
                                         step="1" onchange="updateGraph()">
                                     </div>
                                     <div class="col-md-3">
-                                      <label class="form-label small mb-1" style="font-weight:600;">X Max</label>
+                                      <label for="x-max" class="form-label small mb-1" style="font-weight:600;">X Max</label>
                                       <input type="number" class="form-control form-control-sm" id="x-max" value="10"
                                         step="1" onchange="updateGraph()">
                                     </div>
                                     <div class="col-md-3">
-                                      <label class="form-label small mb-1" style="font-weight:600;">Y Min</label>
+                                      <label for="y-min" class="form-label small mb-1" style="font-weight:600;">Y Min</label>
                                       <input type="number" class="form-control form-control-sm" id="y-min" value="-10"
                                         step="1" onchange="updateGraph()">
                                     </div>
                                     <div class="col-md-3">
-                                      <label class="form-label small mb-1" style="font-weight:600;">Y Max</label>
+                                      <label for="y-max" class="form-label small mb-1" style="font-weight:600;">Y Max</label>
                                       <input type="number" class="form-control form-control-sm" id="y-max" value="10"
                                         step="1" onchange="updateGraph()">
                                     </div>
@@ -2847,17 +2883,17 @@
                                         <div class="modal-body">
                                           <div class="row mb-3">
                                             <div class="col-md-4">
-                                              <label class="form-label small">Start X</label>
+                                              <label for="table-start" class="form-label small">Start X</label>
                                               <input type="number" class="form-control" id="table-start" value="-5"
                                                 step="0.5">
                                             </div>
                                             <div class="col-md-4">
-                                              <label class="form-label small">End X</label>
+                                              <label for="table-end" class="form-label small">End X</label>
                                               <input type="number" class="form-control" id="table-end" value="5"
                                                 step="0.5">
                                             </div>
                                             <div class="col-md-4">
-                                              <label class="form-label small">Step</label>
+                                              <label for="table-step" class="form-label small">Step</label>
                                               <input type="number" class="form-control" id="table-step" value="0.5"
                                                 step="0.1" min="0.1">
                                             </div>
@@ -2920,7 +2956,7 @@
                                     <div class="tab-pane fade show active" id="loanPanel" role="tabpanel">
                                       <div class="row mb-2">
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Loan
+                                          <label for="loan-principal" class="form-label small mb-1" style="font-weight:600;">Loan
                                             Amount</label>
                                           <div class="input-group input-group-sm">
                                             <span class="input-group-text">$</span>
@@ -2929,7 +2965,7 @@
                                           </div>
                                         </div>
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Annual Interest
+                                          <label for="loan-rate" class="form-label small mb-1" style="font-weight:600;">Annual Interest
                                             Rate (%)</label>
                                           <div class="input-group input-group-sm">
                                             <input type="number" class="form-control" id="loan-rate"
@@ -2940,12 +2976,12 @@
                                       </div>
                                       <div class="row mb-3">
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Loan
+                                          <label for="loan-term" class="form-label small mb-1" style="font-weight:600;">Loan
                                             Term</label>
                                           <div class="input-group input-group-sm">
                                             <input type="number" class="form-control" id="loan-term"
                                               placeholder="e.g., 5" min="1" oninput="calcLoan()">
-                                            <select class="form-select form-select-sm" id="loan-term-unit"
+                                            <select class="form-select form-select-sm" id="loan-term-unit" aria-label="Loan term unit"
                                               onchange="calcLoan()">
                                               <option value="years">Years</option>
                                               <option value="months">Months</option>
@@ -2953,7 +2989,7 @@
                                           </div>
                                         </div>
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Payment
+                                          <label for="loan-freq" class="form-label small mb-1" style="font-weight:600;">Payment
                                             Frequency</label>
                                           <select class="form-select form-select-sm" id="loan-freq"
                                             onchange="calcLoan()">
@@ -3009,7 +3045,7 @@
                                     <div class="tab-pane fade" id="mortgagePanel" role="tabpanel">
                                       <div class="row mb-2">
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Home
+                                          <label for="mort-home-price" class="form-label small mb-1" style="font-weight:600;">Home
                                             Price</label>
                                           <div class="input-group input-group-sm">
                                             <span class="input-group-text">$</span>
@@ -3018,7 +3054,7 @@
                                           </div>
                                         </div>
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Down
+                                          <label for="mort-down" class="form-label small mb-1" style="font-weight:600;">Down
                                             Payment</label>
                                           <div class="input-group input-group-sm">
                                             <span class="input-group-text">$</span>
@@ -3031,7 +3067,7 @@
                                       </div>
                                       <div class="row mb-2">
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Annual Interest
+                                          <label for="mort-rate" class="form-label small mb-1" style="font-weight:600;">Annual Interest
                                             Rate (%)</label>
                                           <div class="input-group input-group-sm">
                                             <input type="number" class="form-control" id="mort-rate"
@@ -3040,7 +3076,7 @@
                                           </div>
                                         </div>
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Loan Term
+                                          <label for="mort-term" class="form-label small mb-1" style="font-weight:600;">Loan Term
                                             (Years)</label>
                                           <select class="form-select form-select-sm" id="mort-term"
                                             onchange="calcMortgage()">
@@ -3053,7 +3089,7 @@
                                       </div>
                                       <div class="row mb-3">
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Property Tax
+                                          <label for="mort-tax" class="form-label small mb-1" style="font-weight:600;">Property Tax
                                             (Annual $)</label>
                                           <div class="input-group input-group-sm">
                                             <span class="input-group-text">$</span>
@@ -3062,7 +3098,7 @@
                                           </div>
                                         </div>
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Home Insurance
+                                          <label for="mort-insurance" class="form-label small mb-1" style="font-weight:600;">Home Insurance
                                             (Annual $)</label>
                                           <div class="input-group input-group-sm">
                                             <span class="input-group-text">$</span>
@@ -3113,7 +3149,7 @@
                                       </p>
                                       <div class="row mb-2">
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Loan
+                                          <label for="amort-principal" class="form-label small mb-1" style="font-weight:600;">Loan
                                             Amount</label>
                                           <div class="input-group input-group-sm">
                                             <span class="input-group-text">$</span>
@@ -3122,7 +3158,7 @@
                                           </div>
                                         </div>
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Annual Interest
+                                          <label for="amort-rate" class="form-label small mb-1" style="font-weight:600;">Annual Interest
                                             Rate (%)</label>
                                           <div class="input-group input-group-sm">
                                             <input type="number" class="form-control" id="amort-rate"
@@ -3133,13 +3169,13 @@
                                       </div>
                                       <div class="row mb-3">
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Loan Term
+                                          <label for="amort-term" class="form-label small mb-1" style="font-weight:600;">Loan Term
                                             (Years)</label>
                                           <input type="number" class="form-control form-control-sm" id="amort-term"
                                             placeholder="e.g., 30" min="1" max="50">
                                         </div>
                                         <div class="col-md-6">
-                                          <label class="form-label small mb-1" style="font-weight:600;">Extra Monthly
+                                          <label for="amort-extra" class="form-label small mb-1" style="font-weight:600;">Extra Monthly
                                             Payment</label>
                                           <div class="input-group input-group-sm">
                                             <span class="input-group-text">$</span>
@@ -3307,7 +3343,7 @@
                   <button class="history-action-btn btn-remark">📝 Comment</button>
                 </div>
                 <div class="remark-box d-none">
-                  <input type="text" placeholder="Add remark..." />
+                  <input type="text" placeholder="Add remark..." aria-label="Remark" />
                   <button class="btn btn-sm btn-primary">Set</button>
                   <button class="btn btn-sm btn-outline-secondary">✕</button>
                 </div>
@@ -3340,7 +3376,7 @@
                     <div class="adc-pane active" id="adc-pane-age">
                       <p class="text-muted small mb-3">Enter your date of birth to get a full breakdown.</p>
 
-                      <label class="form-label small fw-bold">Date of Birth</label>
+                      <label for="adc-dob" class="form-label small fw-bold">Date of Birth</label>
                       <input type="date" class="form-control mb-1" id="adc-dob" max="" oninput="adcCalcAge()" />
                       <div class="adc-error" id="adc-age-err">Please enter a valid past date.</div>
 
@@ -3423,11 +3459,11 @@
                     <div class="adc-pane" id="adc-pane-countdown">
                       <p class="text-muted small mb-3">How far away is your event?</p>
 
-                      <label class="form-label small fw-bold">Event Name (optional)</label>
+                      <label for="adc-event-name" class="form-label small fw-bold">Event Name (optional)</label>
                       <input type="text" class="form-control mb-2" id="adc-event-name"
                         placeholder="e.g. Graduation, Wedding…" oninput="adcCalcCountdown()" />
 
-                      <label class="form-label small fw-bold">Event Date</label>
+                      <label for="adc-event-date" class="form-label small fw-bold">Event Date</label>
                       <input type="date" class="form-control mb-1" id="adc-event-date" oninput="adcCalcCountdown()" />
                       <div class="adc-error" id="adc-cd-err">Please choose a future date.</div>
 
@@ -3477,7 +3513,7 @@
                     <div class="adc-pane" id="adc-pane-dayofweek">
                       <p class="text-muted small mb-3">Find the day of the week for any date in history or future.</p>
 
-                      <label class="form-label small fw-bold">Enter Any Date</label>
+                      <label for="adc-dow-date" class="form-label small fw-bold">Enter Any Date</label>
                       <input type="date" class="form-control mb-2" id="adc-dow-date" oninput="adcCalcDOW()" />
 
                       <div id="adc-dow-results" style="display:none;">
@@ -3528,11 +3564,11 @@
 
                       <div class="row g-2 mb-2">
                         <div class="col-6">
-                          <label class="form-label small fw-bold">Start Date</label>
+                          <label for="adc-diff-start" class="form-label small fw-bold">Start Date</label>
                           <input type="date" class="form-control" id="adc-diff-start" oninput="adcCalcDiff()" />
                         </div>
                         <div class="col-6">
-                          <label class="form-label small fw-bold">End Date</label>
+                          <label for="adc-diff-end" class="form-label small fw-bold">End Date</label>
                           <input type="date" class="form-control" id="adc-diff-end" oninput="adcCalcDiff()" />
                         </div>
                       </div>
