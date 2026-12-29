@@ -347,3 +347,22 @@ test("normalizeExpression is defined only once", () => {
   const source = fs.readFileSync(scriptPath, "utf8");
   assert.equal(source.match(/function normalizeExpression\(/g).length, 1);
 });
+
+test("every unit offered by the converter has a conversion factor", () => {
+  const { app } = loadCalculator();
+  // unitConversions is not a property of app when declared with const or let
+  const units = vm.runInContext("unitConversions", app);
+  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  for (const type of ["length", "weight", "area", "data"]) {
+    for (const id of [`from-${type}`, `to-${type}`]) {
+      const [, options] = html.match(
+        new RegExp(`id="${id}"[^>]*>([\\s\\S]*?)</select>`),
+      );
+      const values = [...options.matchAll(/value="([^"]*)"/g)].map((m) => m[1]);
+      assert.ok(values.length > 0, id);
+      for (const value of values) {
+        assert.ok(units[type][value] > 0, `${id}: ${value}`);
+      }
+    }
+  }
+});

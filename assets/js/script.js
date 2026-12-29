@@ -1981,8 +1981,21 @@ function translateToHausa() {
     "</strong>";
 }
 
+// Shrinks long input to fit the display, down to a size at which any single
+// number fits; anything longer shows its end, where the typing happens
+function fitDisplay() {
+  const input = document.getElementById("result");
+  input.style.fontSize = "";
+  const ratio = input.clientWidth / input.scrollWidth;
+  if (ratio < 1) {
+    input.style.fontSize = `${Math.max(16, Math.floor(38 * ratio))}px`;
+  }
+  input.scrollLeft = input.scrollWidth;
+}
+
 function updateResult() {
   document.getElementById("result").value = currentExpression || "0";
+  fitDisplay();
 
   const wordResult = document.getElementById("word-result");
   const wordArea = document.getElementById("word-area");
@@ -2333,6 +2346,14 @@ function clearHistory() {
 document.addEventListener("DOMContentLoaded", function () {
   const scrollBtn = document.getElementById("scroll-to-calculator");
   if (scrollBtn) {
+    // Only offer the way back once the keypad is above the screen
+    new IntersectionObserver(([entry]) => {
+      scrollBtn.classList.toggle(
+        "visible",
+        !entry.isIntersecting && entry.boundingClientRect.top < 0,
+      );
+    }).observe(document.querySelector(".btn-grid"));
+
     scrollBtn.addEventListener("click", () => {
       const calculatorTop = document.querySelector(".calculator-card");
       if (calculatorTop) {
@@ -3096,7 +3117,7 @@ function updateAnswerPreview() {
 document.addEventListener("keydown", function (event) {
   // Leave browser shortcuts and typing in other fields alone
   if (event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.target?.closest?.("input, textarea, select")) return;
+  if (event.target?.closest?.("input:not(#result), textarea, select")) return;
 
   const key = event.key;
 
