@@ -727,10 +727,28 @@
       margin-top: 14px;
     }
 
+    /* Opened with showModal(), which places a dialog relative to the screen even
+       though the calculator card around it has a backdrop-filter */
+    .app-dialog {
+      max-width: none;
+      max-height: none;
+      border: none;
+      padding: 0;
+      color: inherit;
+      overflow: auto;
+    }
+
+    /* Centers like align-items, but keeps the top reachable on short screens */
+    .app-dialog > div {
+      margin: auto;
+    }
+
     .camera-solver-modal {
       display: none;
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 10000;
       background: rgba(15, 23, 42, 0.72);
       padding: 20px;
@@ -738,7 +756,7 @@
       justify-content: center;
     }
 
-    .camera-solver-modal.open {
+    .camera-solver-modal[open] {
       display: flex;
     }
 
@@ -990,7 +1008,7 @@
                   <!-- Differentiate feature removed -->
 
                   <!-- Geometry Modal -->
-                  <div id="geometryModal"
+                  <dialog id="geometryModal" class="app-dialog" aria-label="Geometry formulas" onclose="if (!this.open) closeGeometry()"
                     style="display:none;position:fixed;top:0; left:0;width:100%; height:100%;background:rgba(0,0,0,0.5);align-items:center;justify-content:center;z-index:9999;">
                     <div style="background:white;padding:20px;width:300px;border-radius:15px;">
                       <h5 class="text-center mb-3">Geometry Formulas</h5>
@@ -1010,9 +1028,10 @@
                       <button class="btn btn-primary w-100 mb-2" onclick="calculateGeometry()">Calculate</button>
                       <button class="btn btn-secondary w-100" onclick="closeGeometry()">Close</button>
                     </div>
-                  </div>
+                  </dialog>
 
-                  <div id="cameraSolverModal" class="camera-solver-modal" aria-hidden="true">
+                  <dialog id="cameraSolverModal" class="app-dialog camera-solver-modal" aria-label="Camera math solver"
+                    onclose="if (!this.open) closeCameraSolver()">
                     <div class="camera-solver-card">
                       <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
                         <div>
@@ -1047,7 +1066,7 @@
                           placeholder="OCR result will appear here for editing"></textarea>
                       </div>
                     </div>
-                  </div>
+                  </dialog>
 
                   <div class="btn-grid">
                     <!-- Row 1 -->
